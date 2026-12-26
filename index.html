@@ -1,0 +1,3385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>古文基礎ドリル</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('kobun_drill_theme_v1');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F2F0EA;
+      --border: #DFDDD6;
+      --border-strong: #C5C2B8;
+      --text: #18181B;
+      --text-muted: #52525B;
+      --accent: #1E3A5F;
+      --accent-soft: #E8EEF5;
+      --accent-text: #FFFFFF;
+      --ok: #1E3A5F;
+      --ok-bg: #E8EEF5;
+      --ng: #B45309;
+      --ng-bg: #FEF3C7;
+      --slow-text: #78350F;
+      --mark-bg: #F1ECE1;
+      --radius: 8px;
+      --radius-sm: 5px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+      --font-serif: "Yu Mincho", "Hiragino Mincho ProN", "BIZ UDPMincho", Georgia, serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111317;
+      --surface: #181B21;
+      --surface-alt: #1F232B;
+      --border: #2A2F38;
+      --border-strong: #3E4552;
+      --text: #E6E8EC;
+      --text-muted: #9AA3B2;
+      --accent: #60A5FA;
+      --accent-soft: #1B2A40;
+      --accent-text: #0B1220;
+      --ok: #60A5FA;
+      --ok-bg: #1B2A40;
+      --ng: #F59E0B;
+      --ng-bg: #2E2412;
+      --slow-text: #FCD34D;
+      --mark-bg: #272D38;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-feature-settings: "palt";
+      white-space: nowrap;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      border-right: 1px solid var(--border);
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-tab:last-child {
+      border-right: 0;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .icon-svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--accent);
+    }
+
+    .btn-danger-outline {
+      border-color: var(--ng);
+      color: var(--slow-text);
+      background: var(--ng-bg);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      filter: brightness(0.97);
+      background: var(--ng-bg);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .btn:focus-visible,
+    .nav-tab:focus-visible,
+    .theme-btn:focus-visible,
+    .choice-btn:focus-visible,
+    .chip-btn:focus-visible,
+    .accordion-trigger:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      font-feature-settings: "palt";
+      letter-spacing: 0.01em;
+    }
+
+    .muted {
+      color: var(--text-muted);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Inline notice */
+    .notice {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notice.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--text);
+    }
+
+    .notice.warn {
+      background: var(--ng-bg);
+      border-color: var(--ng);
+      border-style: dashed;
+      color: var(--slow-text);
+    }
+
+    /* Drill View */
+    .drill-status {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-label {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .timer-badge.over {
+      color: var(--slow-text);
+      border-color: var(--ng);
+      background: var(--ng-bg);
+    }
+
+    .timer-over-text {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-alt);
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kind-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .kind-badge.retry {
+      border-color: var(--ng);
+      border-style: dashed;
+      background: var(--ng-bg);
+      color: var(--slow-text);
+    }
+
+    .kind-badge.review {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .question-text {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      line-height: 1.9;
+      margin: 4px 0 8px;
+      letter-spacing: 0.02em;
+      word-break: break-word;
+    }
+
+    .target-span {
+      background: var(--mark-bg);
+      color: inherit;
+      font-weight: 700;
+      padding: 1px 2px;
+      border-radius: 2px;
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 5px;
+      text-decoration-color: var(--accent);
+    }
+
+    .question-source {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-bottom: 12px;
+    }
+
+    .question-prompt {
+      font-size: 14px;
+      font-weight: 700;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Choices */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 52px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .choice-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.4;
+    }
+
+    .choice-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      border-width: 2px;
+      border-style: solid;
+    }
+
+    .choice-btn.is-correct .choice-key {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: var(--accent-text);
+    }
+
+    .choice-btn.is-correct .choice-mark {
+      color: var(--ok);
+    }
+
+    .choice-btn.is-wrong {
+      background: var(--ng-bg);
+      border-color: var(--ng);
+      border-width: 2px;
+      border-style: dashed;
+    }
+
+    .choice-btn.is-wrong .choice-key {
+      background: var(--ng);
+      border-color: var(--ng);
+      color: var(--accent-text);
+    }
+
+    .choice-btn.is-wrong .choice-mark {
+      color: var(--slow-text);
+    }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.55;
+    }
+
+    /* Feedback panel */
+    .feedback-box {
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feedback-box.outcome-fast {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      border-style: solid;
+    }
+
+    .feedback-box.outcome-slow {
+      background: var(--ng-bg);
+      border-color: var(--ng);
+      border-style: solid;
+    }
+
+    .feedback-box.outcome-wrong {
+      background: var(--ng-bg);
+      border-color: var(--ng);
+      border-style: dashed;
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feedback-verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .outcome-fast .feedback-verdict {
+      color: var(--ok);
+    }
+
+    .outcome-slow .feedback-verdict,
+    .outcome-wrong .feedback-verdict {
+      color: var(--slow-text);
+    }
+
+    .feedback-timing {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feedback-reason {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .feedback-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kbd-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .next-btn {
+      flex: 1 1 200px;
+      min-height: 48px;
+      font-size: 15px;
+    }
+
+    /* Empty pool state */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Result View */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+
+    .data-table td.right,
+    .data-table th.right {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* Status tags in tables */
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .status-tag.good {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .status-tag.weak {
+      background: var(--ng-bg);
+      border-color: var(--ng);
+      border-style: dashed;
+      color: var(--slow-text);
+    }
+
+    /* Review Accordion */
+    .segment-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .segment-tab {
+      border: 0;
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-right: 1px solid var(--border);
+    }
+
+    .segment-tab:last-child {
+      border-right: 0;
+    }
+
+    .segment-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      touch-action: manipulation;
+    }
+
+    .accordion-trigger:hover {
+      background: var(--surface-alt);
+    }
+
+    .accordion-head-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .accordion-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .accordion-title {
+      font-size: 13px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .accordion-item.open .accordion-body {
+      display: flex;
+    }
+
+    .review-sentence {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .review-kv {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .review-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-actions .btn {
+      flex: 1 1 170px;
+      min-height: 46px;
+    }
+
+    /* Charts */
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .select-control {
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 13px;
+    }
+
+    .chart-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .chart-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .chart-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Settings */
+    .setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:first-child {
+      padding-top: 0;
+    }
+
+    .setting-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .setting-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      padding: 5px 10px;
+      min-height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .chip-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .num-input {
+      width: 82px;
+      min-height: 34px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toggle-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-size: 13px;
+      min-height: 40px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .check-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .data-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .excluded-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .excluded-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      font-size: 12px;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        padding: 10px 10px 24px;
+        gap: 12px;
+      }
+
+      .card {
+        padding: 13px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .question-text {
+        font-size: 1.12rem;
+        line-height: 1.85;
+      }
+
+      .choice-btn {
+        font-size: 14px;
+        padding: 10px 12px;
+      }
+
+      .check-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-tab {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          <line x1="8" y1="7" x2="16" y2="7"></line>
+          <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+        <h1 class="brand-title">古文基礎ドリル</h1>
+      </div>
+      <div class="topbar-controls">
+        <nav class="nav-tabs" aria-label="画面切替">
+          <button type="button" class="nav-tab active" data-view-target="drill">ドリル</button>
+          <button type="button" class="nav-tab" data-view-target="stats">統計</button>
+          <button type="button" class="nav-tab" data-view-target="settings">設定</button>
+        </nav>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="明暗テーマ切替">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span id="theme-label">明</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- DRILL VIEW -->
+    <section id="view-drill" class="view active" aria-label="ドリル画面">
+      <div id="drill-empty" class="card empty-state" style="display:none;">
+        <div class="section-title" style="margin:0;">出題対象の問題がありません</div>
+        <div class="muted">設定画面でカテゴリ・章フィルタまたは除外問題を確認してください。</div>
+        <button type="button" class="btn btn-primary" data-view-target="settings">設定を開く</button>
+      </div>
+
+      <div id="drill-active" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="drill-status">
+          <div class="status-row">
+            <div class="progress-label">
+              <span id="drill-progress-text">1 / 20</span>
+              <span class="muted" id="drill-pool-info" style="font-size:12px;font-weight:500;"></span>
+            </div>
+            <div class="timer-badge" id="drill-timer" aria-live="off">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 2.5"></path>
+                <path d="M9 2h6"></path>
+              </svg>
+              <span id="drill-timer-val">0.0秒</span>
+              <span id="drill-timer-over" class="timer-over-text" style="display:none;">超過</span>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="drill-progress-fill"></div>
+          </div>
+        </div>
+
+        <article class="card">
+          <div class="question-meta">
+            <span class="meta-text" id="question-meta-text"></span>
+            <span class="kind-badge" id="question-kind-badge">新規</span>
+          </div>
+          <p class="question-text" id="question-text"></p>
+          <div class="question-source" id="question-source"></div>
+          <div class="question-prompt" id="question-prompt"></div>
+        </article>
+
+        <div class="choices-list" id="choices-list" role="group" aria-label="選択肢"></div>
+
+        <div id="feedback-box" class="feedback-box" style="display:none;" aria-live="polite">
+          <div class="feedback-head">
+            <div class="feedback-verdict" id="feedback-verdict"></div>
+            <div class="feedback-timing" id="feedback-timing"></div>
+          </div>
+          <p class="feedback-reason" id="feedback-reason"></p>
+          <div class="feedback-actions">
+            <span class="kbd-hint">キー操作: 1〜6で回答 / Enter・Spaceで次へ</span>
+            <button type="button" class="btn btn-primary next-btn" id="next-question-btn">次の問題へ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT VIEW -->
+    <section id="view-result" class="view" aria-label="結果画面">
+      <div class="card">
+        <div class="section-title" id="result-heading">セッション結果</div>
+        <div class="summary-grid">
+          <div class="stat-card">
+            <span class="stat-label">正答率</span>
+            <span class="stat-value" id="res-accuracy">0%</span>
+            <span class="stat-sub" id="res-accuracy-sub">0 / 0問（速答 0問）</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">平均回答時間</span>
+            <span class="stat-value" id="res-avg-time">0.0秒</span>
+            <span class="stat-sub" id="res-avg-sub">閾値 5.0秒</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">所要時間</span>
+            <span class="stat-value" id="res-duration">0:00</span>
+            <span class="stat-sub" id="res-duration-sub">解答合計時間</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">カテゴリ別内訳</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>カテゴリ</th>
+                <th class="right">正答</th>
+                <th class="right">正答率</th>
+                <th class="right">平均時間</th>
+              </tr>
+            </thead>
+            <tbody id="res-category-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="segment-tabs" role="tablist" aria-label="問題一覧切替">
+          <button type="button" class="segment-tab active" data-res-tab="wrong" id="res-tab-wrong">間違えた問題 (0)</button>
+          <button type="button" class="segment-tab" data-res-tab="slow" id="res-tab-slow">遅かった問題 (0)</button>
+        </div>
+        <div id="res-review-empty" class="muted" style="font-size:13px;padding:6px 0;"></div>
+        <div class="accordion-list" id="res-review-list"></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-danger-outline" id="retry-wrong-btn" style="display:none;">間違えた問題を今すぐ復習</button>
+        <button type="button" class="btn btn-primary" id="start-next-session-btn">次のセッションを開始</button>
+        <button type="button" class="btn" data-view-target="stats">統計を見る</button>
+      </div>
+    </section>
+
+    <!-- STATS VIEW -->
+    <section id="view-stats" class="view" aria-label="統計画面">
+      <div class="card">
+        <div class="status-row" style="margin-bottom:10px;">
+          <h2 class="section-title" style="margin:0;">復習期限の到来数</h2>
+          <span class="meta-text num" id="stats-overall-progress">既習 0 / 207問 · 除外 0問</span>
+        </div>
+        <div class="summary-grid">
+          <div class="stat-card">
+            <span class="stat-label">今日まで</span>
+            <span class="stat-value" id="due-today">0</span>
+            <span class="stat-sub">現在期限到来中</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">明日</span>
+            <span class="stat-value" id="due-tomorrow">0</span>
+            <span class="stat-sub">24〜48時間以内</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">今週</span>
+            <span class="stat-value" id="due-week">0</span>
+            <span class="stat-sub">7日以内の合計</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">カテゴリ別成績</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>カテゴリ</th>
+                <th class="right">既習</th>
+                <th class="right">正答率</th>
+                <th class="right">速答率</th>
+                <th class="right">平均</th>
+                <th>状態</th>
+              </tr>
+            </thead>
+            <tbody id="stats-category-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <h2 class="section-title" style="margin:0;">正答率・平均回答時間の推移（直近20回）</h2>
+          <select id="stats-chart-category" class="select-control" aria-label="グラフ対象カテゴリ"></select>
+        </div>
+        <div id="stats-chart-empty" class="muted" style="font-size:13px;padding:12px 0;">
+          まだ完了したセッションがありません。ドリルを1回完了すると推移グラフが表示されます。
+        </div>
+        <div id="stats-chart-area" style="display:none;">
+          <div class="chart-block">
+            <div class="chart-caption">
+              <span>正答率（%）</span>
+              <span class="num" id="chart-acc-latest"></span>
+            </div>
+            <svg id="chart-acc-svg" class="chart-svg" viewBox="0 0 640 160" role="img" aria-label="正答率推移グラフ"></svg>
+          </div>
+          <div class="chart-block">
+            <div class="chart-caption">
+              <span>平均回答時間（秒・破線は速度閾値）</span>
+              <span class="num" id="chart-time-latest"></span>
+            </div>
+            <svg id="chart-time-svg" class="chart-svg" viewBox="0 0 640 160" role="img" aria-label="平均回答時間推移グラフ"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="view-settings" class="view" aria-label="設定画面">
+      <div id="settings-notice" class="notice" style="display:none;"></div>
+
+      <div id="settings-restart-bar" class="notice ok" style="display:none;justify-content:space-between;flex-wrap:wrap;">
+        <span>条件を変更しました。新しい条件でセッションを作り直せます。</span>
+        <button type="button" class="btn btn-primary btn-sm" id="apply-restart-btn">新しい条件でセッション再開</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">出題設定</h2>
+
+        <div class="setting-row">
+          <div class="setting-head">
+            <div>
+              <div class="setting-label">1セッションの問題数</div>
+              <div class="setting-desc">標準20問（5〜50問で設定可能）</div>
+            </div>
+            <div class="preset-group">
+              <button type="button" class="chip-btn" data-size-preset="10">10問</button>
+              <button type="button" class="chip-btn" data-size-preset="15">15問</button>
+              <button type="button" class="chip-btn" data-size-preset="20">20問</button>
+              <button type="button" class="chip-btn" data-size-preset="30">30問</button>
+              <input type="number" id="input-session-size" class="num-input" min="5" max="50" step="1" aria-label="セッション問題数">
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head">
+            <div>
+              <div class="setting-label">速度閾値（遅い正解の判定）</div>
+              <div class="setting-desc">この秒数を超えて正解すると次回間隔の延びが半分になります（1〜30秒）</div>
+            </div>
+            <div class="preset-group">
+              <button type="button" class="chip-btn" data-speed-preset="3">3秒</button>
+              <button type="button" class="chip-btn" data-speed-preset="4">4秒</button>
+              <button type="button" class="chip-btn" data-speed-preset="5">5秒</button>
+              <button type="button" class="chip-btn" data-speed-preset="6">6秒</button>
+              <button type="button" class="chip-btn" data-speed-preset="8">8秒</button>
+              <input type="number" id="input-speed-sec" class="num-input" min="1" max="30" step="0.5" aria-label="速度閾値秒">
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label class="toggle-label">
+            <input type="checkbox" id="toggle-fix-katsuyo">
+            <span>「活用形」の選択肢順を固定する（未然→連用→終止→連体→已然→命令）</span>
+          </label>
+          <div class="setting-desc">固定6スロットの即応判断を測るため、初期値ONにしています。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="setting-head" style="margin-bottom:10px;">
+          <div>
+            <h2 class="section-title" style="margin:0;">有効カテゴリ</h2>
+            <div class="setting-desc num" id="active-pool-summary"></div>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="btn btn-sm" id="cat-select-all">全選択</button>
+            <button type="button" class="btn btn-sm" id="cat-clear-all">全解除</button>
+          </div>
+        </div>
+        <div class="check-grid" id="category-checks"></div>
+      </div>
+
+      <div class="card">
+        <div class="setting-head" style="margin-bottom:10px;">
+          <div>
+            <h2 class="section-title" style="margin:0;">章・範囲フィルタ（進度連動）</h2>
+            <div class="setting-desc">『八澤のたった6時間で古典文法』の進んだ章や『古文単語330』の範囲で絞り込めます。</div>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="btn btn-sm" id="chapter-select-all">全選択</button>
+            <button type="button" class="btn btn-sm" id="chapter-clear-all">全解除</button>
+          </div>
+        </div>
+        <div class="preset-group" id="chapter-chips"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">データ管理・バックアップ</h2>
+        <div class="setting-row">
+          <div class="data-actions">
+            <button type="button" class="btn" id="export-btn">JSONエクスポート</button>
+            <button type="button" class="btn" id="import-btn">JSONインポート</button>
+            <input type="file" id="import-file" class="file-input-hidden" accept="application/json,.json">
+            <button type="button" class="btn btn-danger-outline" id="reset-progress-btn">進捗を初期化</button>
+            <button type="button" class="btn btn-danger-outline" id="reset-confirm-btn" style="display:none;">本当に初期化する</button>
+            <button type="button" class="btn" id="reset-cancel-btn" style="display:none;">取消</button>
+          </div>
+          <div class="setting-desc">進捗・設定・履歴はこの端末のブラウザ内（localStorage）にのみ保存されます。</div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-head">
+            <div class="setting-label">除外済み問題（検収用）</div>
+            <button type="button" class="btn btn-sm" id="restore-all-excluded-btn" style="display:none;">すべて復元</button>
+          </div>
+          <div id="excluded-empty" class="setting-desc">除外中の問題はありません。</div>
+          <div id="excluded-list" class="excluded-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script id="questions-data" type="application/json">[{"id":"jodoushi-meaning-001","category":"助動詞の意味","chapter":"Ch6 助動詞④","text":"男もすなる日記といふものを、女もしてみむとてするなり。","target":"なり","targetIndex":0,"question":"傍線部「なり」の意味は","choices":["断定","伝聞・推定","存在","完了"],"answer":0,"reason":"サ変「す」の連体形「する」＋「なり」は断定。終止形接続の「すなる」は伝聞・推定。","source":"土佐日記"},{"id":"jodoushi-meaning-002","category":"助動詞の意味","chapter":"Ch6 助動詞④","text":"男もすなる日記といふものを、女もしてみむとてするなり。","target":"なる","question":"傍線部「なる」の意味は","choices":["伝聞・推定","断定","存続","過去"],"answer":0,"reason":"サ変「す」の終止形＋「なる」（「なり」連体形）なので伝聞・推定。","source":"土佐日記"},{"id":"jodoushi-meaning-003","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"親のいふことに背けば、いたく叱られたり。","target":"られ","question":"傍線部「られ」の意味は","choices":["受身","尊敬","自発","可能"],"answer":0,"reason":"「親に」に相当する動作主から叱られる動作を受けるので受身。","source":"古文基本例文"},{"id":"jodoushi-meaning-004","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"秋来ぬと目にはさやかに見えねども風の音にぞおどろかれぬる。","target":"れ","question":"傍線部「れ」の意味は","choices":["自発","受身","尊敬","可能"],"answer":0,"reason":"心情・知覚の動詞「おどろく（気づく）」に付くので「自然と気づかされる」の自発。","source":"古今和歌集"},{"id":"jodoushi-meaning-005","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"帝、この文を御覧ぜられて、深く感嘆したまふ。","target":"られ","question":"傍線部「られ」の意味は","choices":["尊敬","受身","自発","可能"],"answer":0,"reason":"主語が「帝」という高貴な人物で、動作を高める用法なので尊敬。","source":"古文基本例文"},{"id":"jodoushi-meaning-006","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"今宵の月は雲に隠れて、いとよくは見られず。","target":"られ","question":"傍線部「られ」の意味は","choices":["可能","受身","尊敬","自発"],"answer":0,"reason":"打消「ず」を伴い「見ることができない」を表すので可能。","source":"古文基本例文"},{"id":"jodoushi-meaning-007","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"使ひをやりて、かの人を急ぎ呼ばす。","target":"す","question":"傍線部「す」の意味は","choices":["使役","尊敬","完了","推量"],"answer":0,"reason":"後に「給ふ」などの尊敬語を伴わず、使者に呼ばせる動作なので使役。","source":"古文基本例文"},{"id":"jodoushi-meaning-008","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"大納言、人々を召し集めて、和歌を詠ませたまふ。","target":"せ","question":"傍線部「せ」の意味は","choices":["尊敬","使役","受身","自発"],"answer":1,"reason":"目的語「人々を」に和歌を詠ませているので使役。「たまふ」と重なり尊敬は「たまふ」が担う。","source":"古文基本例文"},{"id":"jodoushi-meaning-009","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"中宮、庭の雪をながめさせたまふ。","target":"させ","question":"傍線部「させ」の意味は","choices":["尊敬","使役","可能","自発"],"answer":0,"reason":"「させたまふ」で動作を他者にさせる相手がないため、最高敬語の尊敬。","source":"古文基本例文"},{"id":"jodoushi-meaning-010","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"明日は必ず雨降らむ。","target":"む","question":"傍線部「む」の意味は","choices":["推量","意志","勧誘","婉曲"],"answer":0,"reason":"主語が自然現象（三人称）で「だろう」と推察しているので推量。","source":"古文基本例文"},{"id":"jodoushi-meaning-011","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"明日、我も都へ上らむ。","target":"む","question":"傍線部「む」の意味は","choices":["意志","推量","勧誘","適当"],"answer":0,"reason":"主語が一人称「我」で文末なので「〜しよう」という意志。","source":"古文基本例文"},{"id":"jodoushi-meaning-012","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"花の色は移りにけりな。山里に住まむ人は、心を澄ますべし。","target":"む","question":"傍線部「む」の意味は","choices":["婉曲","推量","意志","勧誘"],"answer":0,"reason":"「住まむ人」と体言「人」に続く連体形なので「住むような人」の婉曲。","source":"古文基本例文"},{"id":"jodoushi-meaning-013","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"さあ、もろともに花を見む。","target":"む","question":"傍線部「む」の意味は","choices":["勧誘","推量","仮定","婉曲"],"answer":0,"reason":"「もろともに（一緒に）」と相手を誘う文脈なので「見ようよ」の勧誘。","source":"古文基本例文"},{"id":"jodoushi-meaning-014","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"春ならましかば、花も咲かましものを。","target":"まし","targetIndex":1,"question":"傍線部「まし」の意味は","choices":["反実仮想","推量","希望","当然"],"answer":0,"reason":"「ましかば〜まし」の呼応で「もし春だったなら、花も咲いただろうに」の反実仮想。","source":"古文基本例文"},{"id":"jodoushi-meaning-015","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"いと清らなる玉を得まほしと思ふ。","target":"まほし","question":"傍線部「まほし」の意味は","choices":["希望","推量","可能","当然"],"answer":0,"reason":"「まほし」は未然形接続で「〜したい」を表す希望の助動詞。","source":"古文基本例文"},{"id":"jodoushi-meaning-016","category":"助動詞の意味","chapter":"Ch4 助動詞②","text":"かかる悪しきことは、二度とせじ。","target":"じ","question":"傍線部「じ」の意味は","choices":["打消意志","打消推量","打消当然","不可能"],"answer":0,"reason":"自分の行動について「〜するまい」と誓う一人称文脈なので打消意志。","source":"古文基本例文"},{"id":"jodoushi-meaning-017","category":"助動詞の意味","chapter":"Ch5 助動詞③","text":"今は昔、竹取の翁といふものありけり。","target":"けり","question":"傍線部「けり」の意味は","choices":["過去（伝聞過去）","詠嘆","完了","存続"],"answer":0,"reason":"物語の冒頭で昔話を語り出す用法なので過去（伝聞過去）。","source":"竹取物語"},{"id":"jodoushi-meaning-018","category":"助動詞の意味","chapter":"Ch5 助動詞③","text":"春すぎて夏来にけらし白妙の衣ほすてふ天の香具山","target":"らし","question":"傍線部「らし」の意味は","choices":["推定","伝聞","過去","詠嘆"],"answer":0,"reason":"衣を干しているという根拠から「夏が来たらしい」と推し量る推定。","source":"新古今和歌集"},{"id":"jodoushi-meaning-019","category":"助動詞の意味","chapter":"Ch5 助動詞③","text":"ひさかたの光のどけき春の日にしづ心なく花の散るらむ","target":"らむ","question":"傍線部「らむ」の意味は","choices":["現在原因推量","現在推量","過去推量","伝聞・婉曲"],"answer":0,"reason":"花が散っている目の前の事実の原因「どうして〜なのだろう」を推し量る現在原因推量。","source":"古今和歌集"},{"id":"jodoushi-meaning-020","category":"助動詞の意味","chapter":"Ch5 助動詞③","text":"昔、この池に棲みけむ竜のあとこそ残りけれ。","target":"けむ","question":"傍線部「けむ」の意味は","choices":["過去推量","現在推量","過去","完了"],"answer":0,"reason":"連用形「棲み」＋「けむ」で過去の事柄を推し量る過去推量。","source":"古文基本例文"},{"id":"jodoushi-meaning-021","category":"助動詞の意味","chapter":"Ch5 助動詞③","text":"庭の桜、いと美しく咲けり。","target":"り","question":"傍線部「り」の意味は","choices":["存続","完了","断定","過去"],"answer":0,"reason":"四段「咲く」の已然形（エ段）＋「り」で「咲いている」状態が続くので存続。","source":"古文基本例文"},{"id":"jodoushi-meaning-022","category":"助動詞の意味","chapter":"Ch6 助動詞④","text":"生徒は師の教へに従ふべし。","target":"べし","question":"傍線部「べし」の意味は","choices":["当然・義務","推量","可能","意志"],"answer":0,"reason":"規範・道徳として「従うべきだ・当然従う」を表すので当然・義務。","source":"古文基本例文"},{"id":"jodoushi-meaning-023","category":"助動詞の意味","chapter":"Ch6 助動詞④","text":"かかる暗き夜は、道も見えまじ。","target":"まじ","question":"傍線部「まじ」の意味は","choices":["打消推量・不可能","打消意志","禁止","打消当然"],"answer":0,"reason":"「道も見えるはずがない／見えないだろう」と打消して推量・不可能を表す。","source":"古文基本例文"},{"id":"jodoushi-meaning-024","category":"助動詞の意味","chapter":"Ch6 助動詞④","text":"秋の月、いと澄みわたるめり。","target":"めり","question":"傍線部「めり」の意味は","choices":["視覚的推定","伝聞","断定","希望"],"answer":0,"reason":"「めり」は目に見える様子からの推定「〜のようだ」を表す（終止形接続・ラ変は連体形）。","source":"古文基本例文"},{"id":"jodoushi-identify-001","category":"助動詞の識別","chapter":"Ch8 識別","text":"春すぎて夏来にけり、花も散りぬ。","target":"ぬ","question":"傍線部「ぬ」の識別として正しいものは","choices":["完了の助動詞「ぬ」終止形","打消の助動詞「ず」連体形","ナ変動詞の一部","動詞「去ぬ」の活用語尾"],"answer":0,"reason":"連用形「散り」に付き、言い切っているので完了の助動詞「ぬ」の終止形。","source":"古文基本例文"},{"id":"jodoushi-identify-002","category":"助動詞の識別","chapter":"Ch8 識別","text":"月出でぬ夜なれば、道いと暗し。","target":"ぬ","question":"傍線部「ぬ」の識別として正しいものは","choices":["打消の助動詞「ず」連体形","完了の助動詞「ぬ」終止形","完了の助動詞「ぬ」連体形","ナ変動詞「死ぬ」の語尾"],"answer":0,"reason":"「出で」は下二段の未然形か連用形だが、体言「夜」に続く連体形なので打消「ず」の連体形。","source":"古文基本例文"},{"id":"jodoushi-identify-003","category":"助動詞の識別","chapter":"Ch8 識別","text":"花こそ散りぬれ、また春は来む。","target":"ぬれ","question":"傍線部「ぬれ」の識別として正しいものは","choices":["完了の助動詞「ぬ」已然形","打消の助動詞「ず」已然形","ナ変動詞の已然形語尾","名詞「濡れ」の一部"],"answer":0,"reason":"打消「ず」の已然形は「ね」であり、「ぬれ」は完了の助動詞「ぬ」の已然形。","source":"古文基本例文"},{"id":"jodoushi-identify-004","category":"助動詞の識別","chapter":"Ch8 識別","text":"雪降らねば、道も凍らず。","target":"ね","question":"傍線部「ね」の識別として正しいものは","choices":["打消の助動詞「ず」已然形","完了の助動詞「ぬ」命令形","ナ変動詞の已然形","動詞「寝」の活用形"],"answer":0,"reason":"四段「降る」の未然形「降ら」に付く「ね」は打消「ず」の已然形（降らないので）。","source":"古文基本例文"},{"id":"jodoushi-identify-005","category":"助動詞の識別","chapter":"Ch8 識別","text":"翁、竹の中に光れるを見て、取り出せり。","target":"る","question":"傍線部「る」の識別として正しいものは","choices":["完了・存続の助動詞「り」連体形","受身の助動詞「る」終止形","自発の助動詞「る」終止形","四段動詞「光る」の連体形"],"answer":0,"reason":"「光れ」（四段已然形・エ段）に付くので完了・存続「り」の連体形（「る」の未然形接続ならア段）。","source":"古文基本例文"},{"id":"jodoushi-identify-006","category":"助動詞の識別","chapter":"Ch8 識別","text":"文を書けり。いと美しく書けり。","target":"り","targetIndex":0,"question":"傍線部「り」の識別として正しいものは","choices":["完了・存続の助動詞「り」終止形","受身の助動詞「る」連用形","ラ変動詞「あり」","動詞「書く」の活用語尾"],"answer":0,"reason":"四段動詞「書く」の已然形「書け」（エ段）に付くので完了・存続の助動詞「り」。","source":"古文基本例文"},{"id":"jodoushi-identify-007","category":"助動詞の識別","chapter":"Ch8 識別","text":"この歌、人々にいと愛でらる。","target":"らる","question":"傍線部「らる」の識別として正しいものは","choices":["受身の助動詞「らる」終止形","完了の助動詞「り」","尊敬の助動詞「らる」","自発の助動詞「らる」"],"answer":0,"reason":"下二段「愛づ」の未然形「愛で」＋「らる」で「人々に愛される」なので受身。","source":"古文基本例文"},{"id":"jodoushi-identify-008","category":"助動詞の識別","chapter":"Ch8 識別","text":"故郷の母がこと、いとよく思はる。","target":"る","question":"傍線部「る」の識別として正しいものは","choices":["自発の助動詞「る」終止形","完了の助動詞「り」連体形","受身の助動詞「る」","動詞「思はる」の活用語尾"],"answer":0,"reason":"四段「思ふ」の未然形「思は」（ア段）＋「る」で心情語なので自発の助動詞「る」。","source":"古文基本例文"},{"id":"jodoushi-identify-009","category":"助動詞の識別","chapter":"Ch8 識別","text":"かの人はいと静かなる人なり。","target":"なる","question":"傍線部「なる」の識別として正しいものは","choices":["形容動詞「静かなり」の活用語尾","断定の助動詞「なり」連体形","伝聞・推定の助動詞「なり」連体形","動詞「成る」の連体形"],"answer":0,"reason":"「いと静かなり」と「いと」で修飾できる状態語なので形容動詞の活用語尾。","source":"古文基本例文"},{"id":"jodoushi-identify-010","category":"助動詞の識別","chapter":"Ch8 識別","text":"都の桜、今や盛りなるべし。","target":"なる","question":"傍線部「なる」の識別として正しいものは","choices":["断定の助動詞「なり」連体形","伝聞・推定の助動詞「なり」連体形","形容動詞の活用語尾","存在の動詞「なり」"],"answer":0,"reason":"体言「盛り」に直結しているので断定の助動詞「なり」の連体形（ラ変型なので「べし」が連体形接続）。","source":"古文基本例文"},{"id":"jodoushi-identify-011","category":"助動詞の識別","chapter":"Ch8 識別","text":"秋の野に虫の音聞こゆなり。","target":"なり","question":"傍線部「なり」の識別として正しいものは","choices":["伝聞・推定の助動詞「なり」終止形","断定の助動詞「なり」終止形","形容動詞の活用語尾","四段動詞「成る」の連用形"],"answer":0,"reason":"下二段「聞こゆ」の終止形＋「なり」なので、音に基づく推定の助動詞「なり」。","source":"古文基本例文"},{"id":"jodoushi-identify-012","category":"助動詞の識別","chapter":"Ch8 識別","text":"昔、男ありけり。その男、歌をなむ詠みける。","target":"なむ","question":"傍線部「なむ」の識別として正しいものは","choices":["係助詞「なむ」","終助詞「なむ」（願望）","完了「ぬ」未然形＋「む」","ナ変動詞未然形＋「む」"],"answer":0,"reason":"体言・格助詞「を」の後に付き、文末が連体形「ける」で結ばれているので係助詞。","source":"古文基本例文"},{"id":"jodoushi-identify-013","category":"助動詞の識別","chapter":"Ch8 識別","text":"早く春来なむと待つ。","target":"なむ","question":"傍線部「なむ」の識別として正しいものは","choices":["完了「ぬ」未然形＋推量「む」","他者への願望の終助詞「なむ」","係助詞「なむ」","ナ変動詞未然形＋「む」"],"answer":0,"reason":"カ変「来」の連用形「来（き）」に付いているので完了「ぬ」未然形「な」＋推量「む」（未然形接続なら願望終助詞）。","source":"古文基本例文"},{"id":"jodoushi-identify-014","category":"助動詞の識別","chapter":"Ch8 識別","text":"我が願い、とくかなはなむ。","target":"なむ","question":"傍線部「なむ」の識別として正しいものは","choices":["他者・事態への願望の終助詞「なむ」","係助詞「なむ」","完了「ぬ」未然形＋「む」","ナ変動詞「死ぬ」の一部"],"answer":0,"reason":"四段「かなふ」の未然形「かなは」に付く「なむ」は「〜してほしい」の終助詞。","source":"古文基本例文"},{"id":"jodoushi-identify-015","category":"助動詞の識別","chapter":"Ch8 識別","text":"翁、かの子を子にせむとて、家に帰りぬ。","target":"に","targetIndex":0,"question":"傍線部「に」の識別として正しいものは","choices":["格助詞「に」","断定の助動詞「なり」連用形","完了の助動詞「ぬ」連用形","接続助詞「に」"],"answer":0,"reason":"「子にす（養子にする）」と変化の結果を示すので体言＋格助詞「に」。","source":"古文基本例文"},{"id":"jodoushi-identify-016","category":"助動詞の識別","chapter":"Ch8 識別","text":"これは京の物語にこそあれ。","target":"に","question":"傍線部「に」の識別として正しいものは","choices":["断定の助動詞「なり」連用形","完了の助動詞「ぬ」連用形","格助詞「に」","接続助詞「に」"],"answer":0,"reason":"「に＋係助詞＋あり」の形は「〜である」を表す断定の助動詞「なり」の連用形。","source":"古文基本例文"},{"id":"jodoushi-identify-017","category":"助動詞の識別","chapter":"Ch8 識別","text":"日も暮れにけり。","target":"に","question":"傍線部「に」の識別として正しいものは","choices":["完了の助動詞「ぬ」連用形","断定の助動詞「なり」連用形","格助詞「に」","接続助詞「に」"],"answer":0,"reason":"下二段「暮る」の連用形「暮れ」＋「に」＋過去「けり」なので完了「ぬ」の連用形。","source":"古文基本例文"},{"id":"jodoushi-identify-018","category":"助動詞の識別","chapter":"Ch8 識別","text":"花を見むとて山に入りしに、雨降り出でぬ。","target":"に","targetIndex":1,"question":"傍線部「に」の識別として正しいものは","choices":["接続助詞「に」","完了の助動詞「ぬ」連用形","断定の助動詞「なり」連用形","格助詞「に」"],"answer":0,"reason":"過去「き」の連体形「し」に付いて後件へつなぐ（〜たところ）ので接続助詞「に」。","source":"古文基本例文"},{"id":"jodoushi-identify-019","category":"助動詞の識別","chapter":"Ch8 識別","text":"昨日、都にて見し人は、今日は来ず。","target":"し","question":"傍線部「し」の識別として正しいものは","choices":["過去の助動詞「き」連体形","サ変動詞「す」の連用形","形容詞の連体形語尾","強意の副助詞「し」"],"answer":0,"reason":"上一段「見る」の連用形「見」＋「し」＋体言「人」なので過去「き」の連体形。","source":"古文基本例文"},{"id":"jodoushi-identify-020","category":"助動詞の識別","chapter":"Ch8 識別","text":"春風、のどかに吹けば、心もいと楽し。","target":"し","question":"傍線部「し」の識別として正しいものは","choices":["形容詞シク活用の終止形語尾","過去の助動詞「き」連体形","サ変動詞「す」の連用形","副助詞「し」"],"answer":0,"reason":"「楽し」という一語の形容詞（シク活用）の終止形語尾。","source":"古文基本例文"},{"id":"jodoushi-identify-021","category":"助動詞の識別","chapter":"Ch8 識別","text":"これは、いとよき師たる人なり。","target":"たる","question":"傍線部「たる」の識別として正しいものは","choices":["断定の助動詞「たり」連体形","完了・存続の助動詞「たり」連体形","形容動詞「堂々たり」の一部","動詞「足る」の連体形"],"answer":0,"reason":"体言「師」に直結し「師である」を意味するので断定の助動詞「たり」（ト活用）の連体形。","source":"古文基本例文"},{"id":"jodoushi-identify-022","category":"助動詞の識別","chapter":"Ch8 識別","text":"庭の池に、白き蓮咲きたり。","target":"たり","question":"傍線部「たり」の識別として正しいものは","choices":["完了・存続の助動詞「たり」終止形","断定の助動詞「たり」終止形","四段動詞「足る」の連用形","形容動詞タリ活用の語尾"],"answer":0,"reason":"四段「咲く」の連用形「咲き」に付く「たり」は完了・存続（ここでは存続）。","source":"古文基本例文"},{"id":"jodoushi-identify-023","category":"助動詞の識別","chapter":"Ch4 助動詞②","text":"この文、急ぎ書かせて奉る。","target":"せ","question":"傍線部「せ」の識別として正しいものは","choices":["使役の助動詞「す」連用形","尊敬の助動詞「す」連用形","サ変動詞「す」の未然形","受身の助動詞「る」連用形"],"answer":0,"reason":"四段「書く」の未然形「書か」に付き、誰かに書かせている文脈なので使役「す」の連用形。","source":"古文基本例文"},{"id":"jodoushi-identify-024","category":"助動詞の識別","chapter":"Ch5 助動詞③","text":"春の日、暮れに暮れつ、鳥も巣に帰りぬ。","target":"つ","question":"傍線部「つ」の識別として正しいものは","choices":["完了の助動詞「つ」終止形","格助詞「つ」","並列の接続助詞「つ」","動詞「経つ」の一部"],"answer":0,"reason":"下二段「暮る」の連用形「暮れ」に付いて動作の完了を表す助動詞「つ」の終止形。","source":"古文基本例文"},{"id":"katsuyo-form-001","category":"活用形","chapter":"Ch1 品詞・係り結び","text":"雨ぞ降る。","target":"降る","question":"傍線部「降る」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"係助詞「ぞ」を受けた係り結びなので連体形。","source":"古文基本例文"},{"id":"katsuyo-form-002","category":"活用形","chapter":"Ch1 品詞・係り結び","text":"花こそ散れ。","target":"散れ","question":"傍線部「散れ」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":4,"reason":"係助詞「こそ」を受けた係り結びなので已然形。","source":"古文基本例文"},{"id":"katsuyo-form-003","category":"活用形","chapter":"Ch1 品詞・係り結び","text":"月や出づる。","target":"出づる","question":"傍線部「出づる」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"係助詞「や」を受けた係り結びなので連体形（下二段「出づ」の連体形）。","source":"古文基本例文"},{"id":"katsuyo-form-004","category":"活用形","chapter":"Ch1 品詞・係り結び","text":"鳥なむ鳴く。","target":"鳴く","question":"傍線部「鳴く」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"係助詞「なむ」の結びなので、終止形と同形だが連体形。","source":"古文基本例文"},{"id":"katsuyo-form-005","category":"活用形","chapter":"Ch2 用言","text":"雨降らば、家に留まらむ。","target":"降ら","question":"傍線部「降ら」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":0,"reason":"仮定条件「ば」に続くので四段「降る」の未然形。","source":"古文基本例文"},{"id":"katsuyo-form-006","category":"活用形","chapter":"Ch2 用言","text":"雨降れば、道いと悪し。","target":"降れ","question":"傍線部「降れ」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":4,"reason":"確定条件「ば（〜ので）」に続くので四段「降る」の已然形。","source":"古文基本例文"},{"id":"katsuyo-form-007","category":"活用形","chapter":"Ch3 助動詞①","text":"花も咲かず。","target":"咲か","question":"傍線部「咲か」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":0,"reason":"打消の助動詞「ず」は未然形接続。","source":"古文基本例文"},{"id":"katsuyo-form-008","category":"活用形","chapter":"Ch3 助動詞①","text":"昨日、山に登りて、景色を見き。","target":"登り","question":"傍線部「登り」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":1,"reason":"接続助詞「て」の上は連用形。","source":"古文基本例文"},{"id":"katsuyo-form-009","category":"活用形","chapter":"Ch3 助動詞①","text":"雪積もるべし。","target":"積もる","question":"傍線部「積もる」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":2,"reason":"推量の助動詞「べし」は終止形接続（ラ変型のみ連体形接続）。","source":"古文基本例文"},{"id":"katsuyo-form-010","category":"活用形","chapter":"Ch3 助動詞①","text":"都に人あるべし。","target":"ある","question":"傍線部「ある」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"ラ変動詞「あり」は「べし」の前で連体形「ある」を取る（ラ変型連体形接続）。","source":"古文基本例文"},{"id":"katsuyo-form-011","category":"活用形","chapter":"Ch3 助動詞①","text":"秋来とも、我は忘れじ。","target":"来","question":"傍線部「来」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":2,"reason":"逆接の仮定条件「とも」は終止形接続（カ変終止形「く」）。","source":"古文基本例文"},{"id":"katsuyo-form-012","category":"活用形","chapter":"Ch2 用言","text":"風吹けども、灯は消えず。","target":"吹け","question":"傍線部「吹け」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":4,"reason":"接続助詞「ども」は已然形接続。","source":"古文基本例文"},{"id":"katsuyo-form-013","category":"活用形","chapter":"Ch2 用言","text":"とく帰り来よ。","target":"来よ","question":"傍線部「来よ」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":5,"reason":"相手に行動を命じる言い切りの形なのでカ変「来」の命令形。","source":"古文基本例文"},{"id":"katsuyo-form-014","category":"活用形","chapter":"Ch2 用言","text":"月を見るを、いと楽しと思ふ。","target":"見る","question":"傍線部「見る」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"格助詞「を」に続くので上一段「見る」の連体形（準体法）。","source":"古文基本例文"},{"id":"katsuyo-form-015","category":"活用形","chapter":"Ch2 用言","text":"山高きこと、雲に入るがごとし。","target":"高き","question":"傍線部「高き」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"体言「こと」を修飾しているので形容詞ク活用「高し」の連体形。","source":"古文基本例文"},{"id":"katsuyo-form-016","category":"活用形","chapter":"Ch2 用言","text":"秋の夜は、いと静かなり。","target":"静かなり","question":"傍線部「静かなり」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":2,"reason":"係助詞の結びではなく文末で言い切っているので形容動詞ナリ活用の終止形。","source":"古文基本例文"},{"id":"katsuyo-form-017","category":"活用形","chapter":"Ch2 用言","text":"静かなる庭に、萩の花咲き乱る。","target":"静かなる","question":"傍線部「静かなる」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":3,"reason":"体言「庭」を修飾するので形容動詞ナリ活用の連体形。","source":"古文基本例文"},{"id":"katsuyo-form-018","category":"活用形","chapter":"Ch2 用言","text":"いと美しく咲きたれば、人々集まる。","target":"美しく","question":"傍線部「美しく」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":1,"reason":"動詞「咲く」を修飾しているので形容詞シク活用「美し」の連用形。","source":"古文基本例文"},{"id":"katsuyo-form-019","category":"活用形","chapter":"Ch3 助動詞①","text":"今宵、月を見むとて出づ。","target":"見","question":"傍線部「見」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":0,"reason":"意志の助動詞「む」は未然形接続なので上一段「見る」の未然形。","source":"古文基本例文"},{"id":"katsuyo-form-020","category":"活用形","chapter":"Ch3 助動詞①","text":"翁、昔のことを語りけり。","target":"語り","question":"傍線部「語り」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":1,"reason":"過去の助動詞「けり」は連用形接続なので四段「語る」の連用形。","source":"古文基本例文"},{"id":"katsuyo-form-021","category":"活用形","chapter":"Ch3 助動詞①","text":"急ぎ門を開けよ。","target":"開けよ","question":"傍線部「開けよ」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":5,"reason":"下二段「開く」に「よ」が付いて命令を表しているので命令形。","source":"古文基本例文"},{"id":"katsuyo-form-022","category":"活用形","chapter":"Ch3 助動詞①","text":"鳥、空に飛ぶめり。","target":"飛ぶ","question":"傍線部「飛ぶ」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":2,"reason":"推定の助動詞「めり」は終止形接続なので四段「飛ぶ」の終止形。","source":"古文基本例文"},{"id":"katsuyo-form-023","category":"活用形","chapter":"Ch3 助動詞①","text":"かの人こそ、まことにかしこけれ。","target":"かしこけれ","question":"傍線部「かしこけれ」の活用形は","choices":["未然形","連用形","終止形","連体形","已然形","命令形"],"answer":4,"reason":"係助詞「こそ」を受けた係り結びなので形容詞ク活用「かしこし」の已然形。","source":"古文基本例文"},{"id":"katsuyo-type-001","category":"活用の種類","chapter":"Ch2 用言","text":"朝ごとに衣を着る。","target":"着る","question":"傍線部「着る」の活用の種類は","choices":["カ行上一段活用","カ行上二段活用","カ行四段活用","カ行下二段活用"],"answer":0,"reason":"打消「着ず」でイ段（き）となり、「ひいきにみゐる」の上一段動詞。","source":"古文基本例文"},{"id":"katsuyo-type-002","category":"活用の種類","chapter":"Ch2 用言","text":"木の葉、風に吹かれて落つ。","target":"落つ","question":"傍線部「落つ」の活用の種類は","choices":["タ行上二段活用","タ行上一段活用","タ行下二段活用","タ行四段活用"],"answer":0,"reason":"打消「落ちず」でイ段（ち）となり終止形が「つ」のタ行上二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-003","category":"活用の種類","chapter":"Ch2 用言","text":"人々、みな早朝に起く。","target":"起く","question":"傍線部「起く」の活用の種類は","choices":["カ行上二段活用","カ行上一段活用","カ行四段活用","カ行下二段活用"],"answer":0,"reason":"打消「起きず」でイ段（き）となり終止形が「く」のカ行上二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-004","category":"活用の種類","chapter":"Ch2 用言","text":"春すぎて、夏となりぬ。","target":"すぎ","question":"傍線部「すぎ（過ぐ）」の活用の種類は","choices":["ガ行上二段活用","ガ行四段活用","ガ行下二段活用","ガ行上一段活用"],"answer":0,"reason":"打消「過ぎず」でイ段（ぎ）となり終止形が「過ぐ」のガ行上二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-005","category":"活用の種類","chapter":"Ch2 用言","text":"翁、年いと老いたり。","target":"老い","question":"傍線部「老い（老ゆ）」の活用の種類は","choices":["ヤ行上二段活用","ワ行上二段活用","ア行上二段活用","ヤ行下二段活用"],"answer":0,"reason":"終止形「老ゆ」でヤ行（い・い・ゆ・ゆる・ゆれ・いよ）の上二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-006","category":"活用の種類","chapter":"Ch2 用言","text":"かの人を深く恨む。","target":"恨む","question":"傍線部「恨む」の活用の種類は","choices":["マ行上二段活用","マ行四段活用","マ行下二段活用","マ行上一段活用"],"answer":0,"reason":"打消「恨みず」でイ段（み）となるマ行上二段活用（四段と混同注意）。","source":"古文基本例文"},{"id":"katsuyo-type-007","category":"活用の種類","chapter":"Ch2 用言","text":"古文では「蹴る」は唯一の活用である。","target":"蹴る","question":"傍線部「蹴る」の活用の種類は","choices":["カ行下一段活用","カ行下二段活用","カ行四段活用","カ行上一段活用"],"answer":0,"reason":"「蹴る」は古文における唯一のカ行下一段活用（け・け・ける・ける・けれ・けよ）。","source":"古文基本例文"},{"id":"katsuyo-type-008","category":"活用の種類","chapter":"Ch2 用言","text":"親の教へを受く。","target":"受く","question":"傍線部「受く」の活用の種類は","choices":["カ行下二段活用","カ行四段活用","カ行上二段活用","カ行下一段活用"],"answer":0,"reason":"打消「受けず」でエ段（け）となるカ行下二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-009","category":"活用の種類","chapter":"Ch2 用言","text":"年月を経れども、忘れ難し。","target":"経れ","question":"傍線部「経れ（経）」の活用の種類は","choices":["ハ行下二段活用","ハ行四段活用","ハ行上二段活用","ハ行下一段活用"],"answer":0,"reason":"打消「経ず（へず）」でエ段（へ）となる1音節のハ行下二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-010","category":"活用の種類","chapter":"Ch2 用言","text":"よき宝を得たり。","target":"得","question":"傍線部「得」の活用の種類は","choices":["ア行下二段活用","ヤ行下二段活用","ワ行下二段活用","ア行上二段活用"],"answer":0,"reason":"終止形「う」、連体形「うる」の古文で唯一のア行下二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-011","category":"活用の種類","chapter":"Ch2 用言","text":"遠くに山見ゆ。","target":"見ゆ","question":"傍線部「見ゆ」の活用の種類は","choices":["ヤ行下二段活用","マ行上一段活用","ヤ行上二段活用","ワ行下二段活用"],"answer":0,"reason":"打消「見えず」でヤ行エ段（え）となるヤ行下二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-012","category":"活用の種類","chapter":"Ch2 用言","text":"いと悲しくおぼゆ。","target":"おぼゆ","question":"傍線部「おぼゆ」の活用の種類は","choices":["ヤ行下二段活用","ワ行下二段活用","ア行下二段活用","ヤ行上二段活用"],"answer":0,"reason":"打消「おぼえず」でヤ行エ段（え）となるヤ行下二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-013","category":"活用の種類","chapter":"Ch2 用言","text":"庭の雪、朝日に消ゆ。","target":"消ゆ","question":"傍線部「消ゆ」の活用の種類は","choices":["ヤ行下二段活用","カ行下二段活用","ワ行下二段活用","ヤ行上二段活用"],"answer":0,"reason":"打消「消えず」でヤ行エ段（え）となるヤ行下二段活用。","source":"古文基本例文"},{"id":"katsuyo-type-014","category":"活用の種類","chapter":"Ch2 用言","text":"都より使ひ来たり。","target":"来","question":"傍線部「来」の活用の種類は","choices":["カ行変格活用","カ行上一段活用","カ行上二段活用","カ行四段活用"],"answer":0,"reason":"「来（こ・き・く・くる・くれ・こよ）」はカ行変格活用。","source":"古文基本例文"},{"id":"katsuyo-type-015","category":"活用の種類","chapter":"Ch2 用言","text":"上達部、その座におはす。","target":"おはす","question":"傍線部「おはす」の活用の種類は","choices":["サ行変格活用","サ行四段活用","サ行下二段活用","サ行上二段活用"],"answer":0,"reason":"「おはす」は「す」と同じサ行変格活用（せ・し・す・する・すれ・せよ）。","source":"古文基本例文"},{"id":"katsuyo-type-016","category":"活用の種類","chapter":"Ch2 用言","text":"一心に仏を念ず。","target":"念ず","question":"傍線部「念ず」の活用の種類は","choices":["サ行変格活用","ザ行上二段活用","ザ行下二段活用","サ行四段活用"],"answer":0,"reason":"漢語＋「す（ず）」の複合動詞なのでサ行変格活用。","source":"古文基本例文"},{"id":"katsuyo-type-017","category":"活用の種類","chapter":"Ch2 用言","text":"秋風とともに、かの人は去ぬ。","target":"去ぬ","question":"傍線部「去ぬ（往ぬ）」の活用の種類は","choices":["ナ行変格活用","ナ行四段活用","ナ行下二段活用","ナ行上二段活用"],"answer":0,"reason":"ナ変動詞は「死ぬ」「往ぬ（去ぬ）」の2語のみ。","source":"古文基本例文"},{"id":"katsuyo-type-018","category":"活用の種類","chapter":"Ch2 用言","text":"殿の内に、侍ひてをり。","target":"をり","question":"傍線部「をり」の活用の種類は","choices":["ラ行変格活用","ラ行四段活用","ラ行上一段活用","ワ行上一段活用"],"answer":0,"reason":"ラ変動詞は「あり・をり・はべり・いますがり」の4語。","source":"古文基本例文"},{"id":"katsuyo-type-019","category":"活用の種類","chapter":"Ch2 用言","text":"母、縁側にゐる。","target":"ゐる","question":"傍線部「ゐる（居る）」の活用の種類は","choices":["ワ行上一段活用","ラ行変格活用","ワ行四段活用","ア行上一段活用"],"answer":0,"reason":"「ひいきにみゐる」のワ行上一段活用（ラ変「をり」と区別）。","source":"古文基本例文"},{"id":"katsuyo-type-020","category":"活用の種類","chapter":"Ch2 用言","text":"野辺の草、露にぬれて光る。","target":"光る","question":"傍線部「光る」の活用の種類は","choices":["ラ行四段活用","ラ行変格活用","ラ行下二段活用","ラ行上一段活用"],"answer":0,"reason":"打消「光らず」でア段（ら）となるラ行四段活用。","source":"古文基本例文"},{"id":"katsuyo-type-021","category":"活用の種類","chapter":"Ch2 用言","text":"弓を取りて的を射る。","target":"射る","question":"傍線部「射る」の活用の種類は","choices":["ヤ行上一段活用","ア行上一段活用","ワ行上一段活用","ラ行四段活用"],"answer":0,"reason":"「射る」は「い・い・いる・いる・いれ・いよ」と活用するヤ行上一段活用。","source":"古文基本例文"},{"id":"katsuyo-type-022","category":"活用の種類","chapter":"Ch2 用言","text":"子、親に顔よく似る。","target":"似る","question":"傍線部「似る」の活用の種類は","choices":["ナ行上一段活用","ナ行変格活用","ナ行上二段活用","ナ行四段活用"],"answer":0,"reason":"打消「似ず」でイ段（に）となる「ひいきにみゐる」のナ行上一段活用。","source":"古文基本例文"},{"id":"joshi-identify-001","category":"助詞の識別","chapter":"Ch7 助詞","text":"春の日ののどかなるに、蝶舞へり。","target":"の","targetIndex":1,"question":"傍線部「の」の用法は","choices":["主格","連体修飾格","同格","準体格"],"answer":0,"reason":"「春の日ののどかなる（＝春の日がのどかである）」と主語を表すので主格。","source":"古文基本例文"},{"id":"joshi-identify-002","category":"助詞の識別","chapter":"Ch7 助詞","text":"白き花の、いと小さく咲きたるを見つ。","target":"の","question":"傍線部「の」の用法は","choices":["同格","主格","連体修飾格","比喩"],"answer":0,"reason":"「白き花で、とても小さく咲いているもの」と上下が同一物を指すので同格。","source":"古文基本例文"},{"id":"joshi-identify-003","category":"助詞の識別","chapter":"Ch7 助詞","text":"これは、わが兄のなり。","target":"の","question":"傍線部「の」の用法は","choices":["準体格","主格","同格","連体修飾格"],"answer":0,"reason":"後ろに体言「もの」が省略されて「兄のもの」を意味するので準体格。","source":"古文基本例文"},{"id":"joshi-identify-004","category":"助詞の識別","chapter":"Ch7 助詞","text":"月よりも花こそめでたけれ。","target":"より","question":"傍線部「より」の用法は","choices":["比較","起点","手段","即時"],"answer":0,"reason":"月と花を比べて「月と比べて」と示しているので比較。","source":"古文基本例文"},{"id":"joshi-identify-005","category":"助詞の識別","chapter":"Ch7 助詞","text":"都より陸路を経て、東国に下る。","target":"より","question":"傍線部「より」の用法は","choices":["起点","比較","手段","即時"],"answer":0,"reason":"移動の出発点「都から」を表すので起点。","source":"古文基本例文"},{"id":"joshi-identify-006","category":"助詞の識別","chapter":"Ch7 助詞","text":"馬より行かば、とく着かむ。","target":"より","question":"傍線部「より」の用法は","choices":["手段・方法","起点","比較","即時"],"answer":0,"reason":"「馬で（馬に乗って）」と移動の手段を表すので手段・方法。","source":"古文基本例文"},{"id":"joshi-identify-007","category":"助詞の識別","chapter":"Ch7 助詞","text":"見るより、涙こぼれ落ちぬ。","target":"より","question":"傍線部「より」の用法は","choices":["即時（〜するとすぐに）","起点","比較","手段"],"answer":0,"reason":"動詞の連体形「見る」に付いて「見るとすぐに」を表すので即時。","source":"古文基本例文"},{"id":"joshi-identify-008","category":"助詞の識別","chapter":"Ch7 助詞","text":"春来れば、氷も解く。","target":"ば","question":"傍線部「ば」の用法は","choices":["恒常条件","仮定条件","偶然条件","逆接条件"],"answer":0,"reason":"已然形「来れ」＋「ば」で「春が来ると（いつも）」の一般法則なので恒常条件。","source":"古文基本例文"},{"id":"joshi-identify-009","category":"助詞の識別","chapter":"Ch7 助詞","text":"朝、戸を開けたれば、庭一面の雪なり。","target":"ば","question":"傍線部「ば」の用法は","choices":["偶然条件（〜たところ）","仮定条件","恒常条件","原因・理由"],"answer":0,"reason":"前件の動作をきっかけに思いがけない事実を発見しているので偶然条件。","source":"古文基本例文"},{"id":"joshi-identify-010","category":"助詞の識別","chapter":"Ch7 助詞","text":"雨降らば、明日に延ばさむ。","target":"ば","targetIndex":0,"question":"傍線部「ば」の用法は","choices":["仮定条件","原因・理由","恒常条件","偶然条件"],"answer":0,"reason":"未然形「降ら」＋「ば」なので「もし降ったら」の仮定条件。","source":"古文基本例文"},{"id":"joshi-identify-011","category":"助詞の識別","chapter":"Ch7 助詞","text":"風いと強ければ、舟も出でず。","target":"ば","question":"傍線部「ば」の用法は","choices":["原因・理由（確定条件）","仮定条件","恒常条件","逆接条件"],"answer":0,"reason":"形容詞の已然形「強けれ」＋「ば」で「強いので」の確定条件（原因・理由）。","source":"古文基本例文"},{"id":"joshi-identify-012","category":"助詞の識別","chapter":"Ch7 助詞","text":"鳥だに鳴かず、まして人は通はず。","target":"だに","question":"傍線部「だに」の用法は","choices":["類推（〜さえ）","最小限の願望（せめて〜だけでも）","添加（〜までも）","限定（〜だけ）"],"answer":0,"reason":"後に「まして」が続く軽い例示なので「鳥でさえ」の類推。","source":"古文基本例文"},{"id":"joshi-identify-013","category":"助詞の識別","chapter":"Ch7 助詞","text":"ひと目だに見まほし。","target":"だに","question":"傍線部「だに」の用法は","choices":["最小限の願望（せめて〜だけでも）","類推（〜さえ）","添加（〜までも）","程度（〜ほど）"],"answer":0,"reason":"希望の助動詞「まほし」を伴うので「せめて一目だけでも」の最小限の願望。","source":"古文基本例文"},{"id":"joshi-identify-014","category":"助詞の識別","chapter":"Ch7 助詞","text":"雨降り、風さへ激しく吹きぬ。","target":"さへ","question":"傍線部「さへ」の意味は","choices":["添加（〜までも）","類推（〜さえ）","限定（〜だけ）","最小限の願望"],"answer":0,"reason":"雨の上に風も加わるので「風までも」の添加。","source":"古文基本例文"},{"id":"joshi-identify-015","category":"助詞の識別","chapter":"Ch1 品詞・係り結び","text":"誰かこの花を惜しまざるべき。","target":"か","question":"傍線部「か」の用法は","choices":["反語","疑問","詠嘆","並列"],"answer":0,"reason":"「誰か〜ざらむ／ざるべき」の形で「誰も惜しまないはずがない」の反語。","source":"古文基本例文"},{"id":"joshi-identify-016","category":"助詞の識別","chapter":"Ch1 品詞・係り結び","text":"今宵の月は、いづれの山よりや出づる。","target":"や","question":"傍線部「や」の用法は","choices":["疑問","反語","詠嘆","間投"],"answer":0,"reason":"疑問語を伴い「どの山から出るのだろう」と尋ねる疑問の係助詞。","source":"古文基本例文"},{"id":"joshi-identify-017","category":"助詞の識別","chapter":"Ch7 助詞","text":"かく急ぎけるものを、など遅く来つる。","target":"ものを","question":"傍線部「ものを」の用法は","choices":["逆接（〜のに）","順接（〜ので）","並立","目的"],"answer":0,"reason":"連体形に付いて「急いだのに」と逆接を表す接続助詞。","source":"古文基本例文"},{"id":"joshi-identify-018","category":"助詞の識別","chapter":"Ch7 助詞","text":"花も散らで、幾日も咲きけり。","target":"で","question":"傍線部「で」の用法は","choices":["打消接続（〜ないで）","順接（〜ので）","格助詞（手段）","断定（である）"],"answer":0,"reason":"未然形「散ら」に接続する「で（ず＋て）」で「散らないで」を表す接続助詞。","source":"古文基本例文"},{"id":"joshi-identify-019","category":"助詞の識別","chapter":"Ch7 助詞","text":"都の月を見ばや。","target":"ばや","question":"傍線部「ばや」の意味は","choices":["自己の願望（〜したい）","他者への願望（〜してほしい）","反語（〜だろうか）","禁止（〜するな）"],"answer":0,"reason":"未然形＋終助詞「ばや」で自分の願望「見たい」を表す。","source":"古文基本例文"},{"id":"joshi-identify-020","category":"助詞の識別","chapter":"Ch7 助詞","text":"さる危ふき所へ、な行きそ。","target":"な","question":"傍線部「な…そ」の用法は","choices":["禁止（〜するな）","詠嘆（〜だなあ）","願望（〜したい）","反語（〜だろうか）"],"answer":0,"reason":"「な＋連用形（カ変・サ変は未然形）＋そ」の呼応は穏やかな禁止。","source":"古文基本例文"},{"id":"joshi-identify-021","category":"助詞の識別","chapter":"Ch7 助詞","text":"花の色をめでつつ、歌を詠みけり。","target":"つつ","question":"傍線部「つつ」の用法は","choices":["並行・反復（〜しながら／〜しては）","逆接（〜のに）","仮定（〜たら）","原因（〜ので）"],"answer":0,"reason":"連用形＋「つつ」で二つの動作の並行（賞美しながら）を表す接続助詞。","source":"古文基本例文"},{"id":"joshi-identify-022","category":"助詞の識別","chapter":"Ch7 助詞","text":"老いの身ながら、山道に分け入る。","target":"ながら","question":"傍線部「ながら」の用法は","choices":["逆接（〜であるけれども）","並行（〜しながら）","原因（〜ので）","添加（〜までも）"],"answer":0,"reason":"体言「老いの身」に付き「老いた身なのに」と逆接を表す。","source":"古文基本例文"},{"id":"joshi-identify-023","category":"助詞の識別","chapter":"Ch7 助詞","text":"よき折にもあるかな、と語り合ふ。","target":"かな","question":"傍線部「かな」の用法は","choices":["詠嘆の終助詞","疑問の係助詞","反語の終助詞","願望の終助詞"],"answer":0,"reason":"連体形「ある」の後に付いて「なんと良い折だなあ」と感動を表す詠嘆の終助詞。","source":"古文基本例文"},{"id":"keigo-001","category":"敬語の種類","chapter":"Ch9 敬語","text":"帝、この文を御覧じて、いとめづらしく思し召す。","target":"思し召す","question":"傍線部「思し召す」の敬語の種類は","choices":["尊敬語（本動詞）","謙譲語（本動詞）","丁寧語（本動詞）","尊敬語（補助動詞）"],"answer":0,"reason":"「思ふ」の最高敬語（尊敬語）で、単独で「お思いになる」を表す本動詞。","source":"古文基本例文"},{"id":"keigo-002","category":"敬語の種類","chapter":"Ch9 敬語","text":"姫君、庭の桜をながめたまふ。","target":"たまふ","question":"傍線部「たまふ」の敬語の種類と用法は","choices":["尊敬語（補助動詞）","謙譲語（補助動詞）","尊敬語（本動詞）","丁寧語（補助動詞）"],"answer":0,"reason":"連用形「ながめ」に付く四段活用の「たまふ」なので尊敬の補助動詞（お眺めになる）。","source":"古文基本例文"},{"id":"keigo-003","category":"敬語の種類","chapter":"Ch9 敬語","text":"「かかる世のさまを、いと悲しと思ひたまふるなり」と申す。","target":"たまふる","question":"傍線部「たまふる」の敬語の種類と用法は","choices":["謙譲語（補助動詞）","尊敬語（補助動詞）","丁寧語（本動詞）","尊敬語（本動詞）"],"answer":0,"reason":"「思ふ・見る・聞く」に付く下二段「給ふ（給へ・給ふる）」は謙譲の補助動詞。","source":"古文基本例文"},{"id":"keigo-004","category":"敬語の種類","chapter":"Ch9 敬語","text":"昨日、殿の御前にて、かのよしを申し上げたり。","target":"申し上げ","question":"傍線部「申し上げ」の敬語の種類は","choices":["謙譲語","尊敬語","丁寧語","美化語"],"answer":0,"reason":"動作を受ける「殿」を高め、動作主（話し手）をへりくだらせる謙譲語。","source":"古文基本例文"},{"id":"keigo-005","category":"敬語の種類","chapter":"Ch9 敬語","text":"今日は雨いたく降りはべり。","target":"はべり","question":"傍線部「はべり」の敬語の種類は","choices":["丁寧語（補助動詞）","謙譲語（本動詞）","尊敬語（補助動詞）","丁寧語（本動詞）"],"answer":0,"reason":"動詞「降る」の連用形に付き、聞き手への敬意「〜ます・ございます」を表す丁寧の補助動詞。","source":"古文基本例文"},{"id":"keigo-006","category":"敬語の種類","chapter":"Ch9 敬語","text":"庭に、白き梅の木はべり。","target":"はべり","question":"傍線部「はべり」の敬語の種類と意味は","choices":["丁寧語（本動詞：ございます）","謙譲語（本動詞：お仕えする）","尊敬語（本動詞：いらっしゃる）","丁寧語（補助動詞：〜ます）"],"answer":0,"reason":"無生物「梅の木」が主語なのでお仕えする意味にならず、「ございます」の丁寧語（本動詞）。","source":"古文基本例文"},{"id":"keigo-007","category":"敬語の種類","chapter":"Ch9 敬語","text":"中将、御前にさぶらふ。","target":"さぶらふ","question":"傍線部「さぶらふ」の敬語の種類と意味は","choices":["謙譲語（本動詞：お控えする）","丁寧語（本動詞：ございます）","尊敬語（本動詞：いらっしゃる）","丁寧語（補助動詞：〜ます）"],"answer":0,"reason":"高貴な人の「御前に」お仕えする・控える意なので謙譲語の本動詞。","source":"古文基本例文"},{"id":"keigo-008","category":"敬語の種類","chapter":"Ch9 敬語","text":"帝に奏し、皇后に啓す。","target":"奏し","question":"傍線部「奏し（奏す）」が敬意を向ける対象は","choices":["天皇・上皇（帝）","皇后・皇太子","大臣・大納言","語り手（読者）"],"answer":0,"reason":"「奏す」は天皇・上皇・法皇に申し上げる謙譲語（皇后・皇太子には「啓す」）。","source":"古文基本例文"},{"id":"keigo-009","category":"敬語の種類","chapter":"Ch9 敬語","text":"中宮に、このことを啓しつ。","target":"啓し","question":"傍線部「啓し（啓す）」の敬語の種類と対象は","choices":["謙譲語（中宮・皇后・皇太子へ申し上げる）","尊敬語（中宮の動作を高める）","丁寧語（聞き手への敬意）","謙譲語（天皇に申し上げる）"],"answer":0,"reason":"「啓す」は皇后・中宮・皇太子に対して「申し上げる」を表す謙譲語。","source":"古文基本例文"},{"id":"keigo-010","category":"敬語の種類","chapter":"Ch9 敬語","text":"翁、かの姫に宝を奉る。","target":"奉る","question":"傍線部「奉る」の敬語の種類と意味は","choices":["謙譲語（差し上げる）","尊敬語（お召し上がりになる）","尊敬語（お乗りになる）","丁寧語（ございます）"],"answer":0,"reason":"「姫に宝を」と献上する対象があるので謙譲語の本動詞「差し上げる」。","source":"古文基本例文"},{"id":"keigo-011","category":"敬語の種類","chapter":"Ch9 敬語","text":"帝、御車に奉りて、出でさせたまふ。","target":"奉り","question":"傍線部「奉り」の意味は","choices":["お乗りになる（尊敬語）","差し上げる（謙譲語）","お召し上がりになる（尊敬語）","お控えする（謙譲語）"],"answer":0,"reason":"「御車に奉る」は帝などの乗る動作を高める尊敬語（他に「お召しになる」「お召し上がりになる」）。","source":"古文基本例文"},{"id":"keigo-012","category":"敬語の種類","chapter":"Ch9 敬語","text":"姫君に、御返りを聞こゆ。","target":"聞こゆ","question":"傍線部「聞こゆ」の敬語の種類と意味は","choices":["謙譲語（申し上げる）","尊敬語（お聞きになる）","丁寧語（お尋ねします）","通常動詞（音が入る）"],"answer":0,"reason":"「姫君に御返りを」と相手に告げる動作なので謙譲語の本動詞「申し上げる」。","source":"古文基本例文"},{"id":"keigo-013","category":"敬語の種類","chapter":"Ch9 敬語","text":"大臣、帝より御衣を賜ふ。","target":"賜ふ","question":"傍線部「賜ふ」の敬語の種類と意味は","choices":["謙譲語（いただく）","尊敬語（お与えになる）","丁寧語（差し上げます）","尊敬語（おっしゃる）"],"answer":0,"reason":"目上の「帝より」受け取る側（大臣）を主語にしているので謙譲語「いただく」。","source":"古文基本例文"},{"id":"keigo-014","category":"敬語の種類","chapter":"Ch9 敬語","text":"帝、臣に御衣を賜ふ。","target":"賜ふ","question":"傍線部「賜ふ」の敬語の種類と意味は","choices":["尊敬語（お与えになる）","謙譲語（いただく）","丁寧語（ございます）","謙譲語（差し上げる）"],"answer":0,"reason":"目上の「帝」が主語で臣下に与える動作なので尊敬語の本動詞「お与えになる」。","source":"古文基本例文"},{"id":"keigo-015","category":"敬語の種類","chapter":"Ch9 敬語","text":"御前にて、人々をねぎらひたまへり。","target":"たまへ","question":"傍線部「たまへ」の敬意の方向は","choices":["地の文の作者から、ねぎらった人物（主語）へ","ねぎらった人物から、人々へ","人々から、作者へ","作者から、読者へ"],"answer":0,"reason":"地の文の尊敬語（四段「たまふ」）は、作者からその動作主（主語）への敬意。","source":"古文基本例文"},{"id":"keigo-016","category":"敬語の種類","chapter":"Ch9 敬語","text":"「ただいま参らむ」と、使ひに申す。","target":"参ら","question":"傍線部「参ら」の敬意の方向は","choices":["会話の話し手から、参上する先（相手）へ","会話の話し手から、使ひへ","作者から、会話の話し手へ","作者から、読者へ"],"answer":0,"reason":"会話文内の謙譲語「参る」は、話し手から行き先の相手（目上の人物）への敬意。","source":"古文基本例文"},{"id":"keigo-017","category":"敬語の種類","chapter":"Ch9 敬語","text":"母、子を呼びて「とく寝ねよ」と宣ふ。","target":"宣ふ","question":"傍線部「宣ふ（のたまふ）」の敬語の種類と意味は","choices":["尊敬語（おっしゃる）","謙譲語（申し上げる）","丁寧語（申します）","謙譲語（伺う）"],"answer":0,"reason":"「宣ふ」は「言ふ」の尊敬語（おっしゃる）。","source":"古文基本例文"},{"id":"keigo-018","category":"敬語の種類","chapter":"Ch9 敬語","text":"中納言、姫君のもとにまうでたまふ。","target":"まうで","question":"傍線部「まうで（詣づ）」の敬語の種類と意味は","choices":["謙譲語（参上する・伺う）","尊敬語（おいでになる）","丁寧語（ございます）","美化語（行く）"],"answer":0,"reason":"「詣づ」は高貴な人のもとや社寺へ伺うことを表す謙譲語。","source":"古文基本例文"},{"id":"keigo-019","category":"敬語の種類","chapter":"Ch9 敬語","text":"春宮、御遊びの座におはします。","target":"おはします","question":"傍線部「おはします」の敬語の種類は","choices":["尊敬語（本動詞・最高敬語）","謙譲語（本動詞）","丁寧語（補助動詞）","尊敬語（補助動詞）"],"answer":0,"reason":"「あり・行く・来」の最高敬語「おはします」で、単独で「いらっしゃる」の本動詞。","source":"古文基本例文"},{"id":"keigo-020","category":"敬語の種類","chapter":"Ch9 敬語","text":"翁、帝に御文をまゐらす。","target":"まゐらす","question":"傍線部「まゐらす」の敬語の種類と意味は","choices":["謙譲語（差し上げる）","尊敬語（お与えになる）","丁寧語（ございます）","謙譲語（お仕えする）"],"answer":0,"reason":"「まゐらす」は本動詞で「差し上げる」を表す謙譲語（補助動詞では「（お）〜申し上げる」）。","source":"古文基本例文"},{"id":"keigo-021","category":"敬語の種類","chapter":"Ch9 敬語","text":"少納言、御湯殿のほとりに候ふ。","target":"候ふ","question":"傍線部「候ふ」の敬語の種類は","choices":["謙譲語（本動詞）","丁寧語（補助動詞）","尊敬語（本動詞）","丁寧語（本動詞）"],"answer":0,"reason":"高貴な場所（御湯殿のほとり）に「お控えする」を表す謙譲語の本動詞。","source":"古文基本例文"},{"id":"keigo-022","category":"敬語の種類","chapter":"Ch9 敬語","text":"僧都、宮に仕へ奉りたまふ。","target":"奉り","question":"傍線部「奉りたまふ」の「奉り」の敬意の対象は","choices":["宮（仕える相手）","僧都（動作主）","作者","読者"],"answer":0,"reason":"二方面敬語。謙譲語「奉り」は作者から動作の受け手「宮」へ、尊敬語「たまふ」は作者から動作主「僧都」へ。","source":"古文基本例文"},{"id":"keigo-023","category":"敬語の種類","chapter":"Ch9 敬語","text":"尼君、いと悲しく思ひきこえたまふ。","target":"きこえ","question":"傍線部「きこえ（補助動詞）」の敬語の種類は","choices":["謙譲語（補助動詞：お〜申し上げる）","尊敬語（補助動詞：お〜になる）","丁寧語（補助動詞：〜ます）","尊敬語（本動詞：お聞きになる）"],"answer":0,"reason":"動詞連用形「思ひ」に付く「きこゆ」は謙譲の補助動詞（思い申し上げる）。","source":"古文基本例文"},{"id":"vocab-330-001","category":"単語の意味","chapter":"単語330 第1章","text":"秋の風の音に、ふとおどろきぬ。","target":"おどろき","question":"文脈上の「おどろく」の意味は","choices":["気づく","びっくりする","恐れおののく","騒ぎ立てる"],"answer":0,"reason":"『単語330 #1』おどろく＝①気づく ②目を覚ます。音の気配でハッと気づく文脈。","source":"古文基本例文"},{"id":"vocab-330-002","category":"単語の意味","chapter":"単語330 第1章","text":"都の内、この噂をののしり合へり。","target":"ののしり","question":"文脈上の「ののしる」の意味は","choices":["大騒ぎする","悪口を言う","怒鳴り散らす","静かに嘆く"],"answer":0,"reason":"『単語330 #2』ののしる＝①大騒ぎする ②評判になる。現代語の「罵る」と意味が異なる。","source":"古文基本例文"},{"id":"vocab-330-003","category":"単語の意味","chapter":"単語330 第1章","text":"笑ひこみ上げけれども、ねんじて黙りぬ。","target":"ねんじて","question":"文脈上の「ねんず」の意味は","choices":["がまんする","仏に祈る","じっと見つめる","深く悔やむ"],"answer":0,"reason":"『単語330 #3』ねんず＝①祈る ②がまんする。笑いをこらえて黙る文脈なので「がまんする」。","source":"古文基本例文"},{"id":"vocab-330-004","category":"単語の意味","chapter":"単語330 第1章","text":"この児の顔、亡き母によくおぼえたり。","target":"おぼえ","question":"文脈上の「おぼゆ」の意味は","choices":["似ている","思われる","思い出される","評判になる"],"answer":0,"reason":"『単語330 #4』おぼゆ＝①思われる ②似る ③思い出される。「母によく」が根拠。","source":"古文基本例文"},{"id":"vocab-330-005","category":"単語の意味","chapter":"単語330 第1章","text":"雨の降る夜、ただひとり空をながめて居たり。","target":"ながめて","question":"文脈上の「ながむ」の意味は","choices":["もの思いに沈む","景色を楽しむ","遠くを見渡す","歌を口ずさむ"],"answer":0,"reason":"『単語330 #6』ながむ＝もの思いに沈む（ぼんやり外を見ながら物思いにふける）。","source":"古文基本例文"},{"id":"vocab-330-006","category":"単語の意味","chapter":"単語330 第1章","text":"かの人、年ごろ通ひてつひにあひぬ。","target":"あひ","question":"文脈上の「あふ」の意味は","choices":["結婚する","偶然出会う","言い争う","別れを告げる"],"answer":0,"reason":"『単語330 #8』あふ＝結婚する。男女が長年通って契りを結ぶ文脈。","source":"古文基本例文"},{"id":"vocab-330-007","category":"単語の意味","chapter":"単語330 第1章","text":"雀の子、いと小さくてうつくし。","target":"うつくし","question":"文脈上の「うつくし」の意味は","choices":["かわいらしい","気品がある","豪華だ","清らかだ"],"answer":0,"reason":"『単語330 #12』うつくし＝①かわいらしい ②立派だ。小さい生き物・子どもに使うと「かわいらしい」。","source":"古文基本例文"},{"id":"vocab-330-008","category":"単語の意味","chapter":"単語330 第1章","text":"法師、板にすべりて倒れたる、いとをかし。","target":"をかし","question":"文脈上の「をかし」の意味は","choices":["滑稽だ","趣がある","美しい","みっともない"],"answer":0,"reason":"『単語330 #15』をかし＝①趣がある ②美しい ③滑稽だ。転ぶ場面なので「滑稽だ」。","source":"古文基本例文"},{"id":"vocab-330-009","category":"単語の意味","chapter":"単語330 第1章","text":"御遊びの調べ、まことにめでたく聞こえけり。","target":"めでたく","question":"文脈上の「めでたし」の意味は","choices":["すばらしい","祝うべきだ","哀れだ","派手だ"],"answer":0,"reason":"『単語330 #22』めでたし＝すばらしい（感嘆・称賛を表す語）。","source":"古文基本例文"},{"id":"vocab-330-010","category":"単語の意味","chapter":"単語330 第1章","text":"雨降りつづきて、袖も乾かずいとわびし。","target":"わびし","question":"文脈上の「わびし」の意味は","choices":["つらい","静かだ","風情がある","懐かしい"],"answer":0,"reason":"『単語330 #25』わびし＝①つらい ②興ざめだ。長雨で乾かず苦しい文脈。","source":"古文基本例文"},{"id":"vocab-330-011","category":"単語の意味","chapter":"単語330 第1章","text":"日ごろの勤めも、この一日の過ちでいたづらになりぬ。","target":"いたづらに","question":"文脈上の「いたづらなり」の意味は","choices":["むだだ","悪戯っぽい","暇だ","虚偽だ"],"answer":0,"reason":"『単語330 #30』いたづらなり＝①むだだ ②手持ちぶさたで暇だ。努力が水の泡になる文脈。","source":"古文基本例文"},{"id":"vocab-330-012","category":"単語の意味","chapter":"単語330 第1章","text":"殿の御けしきいと悪しければ、人々畏まりて居り。","target":"けしき","question":"文脈上の「けしき」の意味は","choices":["機嫌","景色","香り","服装"],"answer":0,"reason":"『単語330 #40』けしき＝①様子 ②機嫌 ③思い。「悪し」に続き人々がかしこまる文脈。","source":"古文基本例文"},{"id":"vocab-330-013","category":"単語の意味","chapter":"単語330 第1章","text":"その衣を着たるまま、やがて寝入りにけり。","target":"やがて","question":"文脈上の「やがて」の意味は","choices":["そのまま","しばらくして","きっと","ようやく"],"answer":0,"reason":"『単語330 #45』やがて＝①そのまま ②すぐに。「着たるまま」に呼応するので「そのまま」。","source":"古文基本例文"},{"id":"vocab-330-014","category":"単語の意味","chapter":"単語330 第1章","text":"いかで都へ帰るたよりを得まほし。","target":"いかで","question":"文脈上の「いかで」の意味は","choices":["どうにかして","どうして","なぜなら","まさか"],"answer":0,"reason":"『単語330 #50』いかで＝①どうして ②反語 ③どうにかして。希望「まほし」を伴うので③。","source":"古文基本例文"},{"id":"vocab-330-015","category":"単語の意味","chapter":"単語330 第2章①","text":"家の造りやう、あらまほしく調へたり。","target":"あらまほしく","question":"文脈上の「あらまほし」の意味は","choices":["理想的だ","古めかしい","質素だ","怪しい"],"answer":0,"reason":"『単語330 #75』あらまほし＝理想的だ（そうあってほしいと思う状態）。","source":"古文基本例文"},{"id":"vocab-330-016","category":"単語の意味","chapter":"単語330 第2章①","text":"人の命は、朝露のごとくはかなし。","target":"はかなし","question":"文脈上の「はかなし」の意味は","choices":["頼りない・もろい","愚かだ","ちょっとした","冷たい"],"answer":0,"reason":"『単語330 #80』はかなし＝①頼りない ②ちょっとした。消えやすい朝露にたとえる文脈。","source":"古文基本例文"},{"id":"vocab-330-017","category":"単語の意味","chapter":"単語330 第2章①","text":"かかる大事を人に語らぬは、あいなし。","target":"あいなし","question":"文脈上の「あいなし」の意味は","choices":["筋違いだ・つまらない","愛らしい","しかたがない","気恥ずかしい"],"answer":0,"reason":"『単語330 #90』あいなし＝①筋違いだ ②つまらない ③むやみに。","source":"古文基本例文"},{"id":"vocab-330-018","category":"単語の意味","chapter":"単語330 第2章②","text":"仏に祈りしに、やがてしるしありて病癒えぬ。","target":"しるし","question":"文脈上の「しるし」の意味は","choices":["ご利益・効果","目印","前兆","証拠"],"answer":0,"reason":"『単語330 #110』しるし＝①〔験〕ご利益 ②効果 ③前兆。祈祷の結果病が治った文脈。","source":"古文基本例文"},{"id":"vocab-330-019","category":"単語の意味","chapter":"単語330 第2章②","text":"よきたよりを得て、かの人に文を奉る。","target":"たより","question":"文脈上の「たより」の意味は","choices":["機会・便宜","手紙","うわさ","助け"],"answer":0,"reason":"『単語330 #120』たより＝①頼れるもの ②縁故 ③便宜 ④機会。文を送るのにちょうどよい機会。","source":"古文基本例文"},{"id":"vocab-330-020","category":"単語の意味","chapter":"単語330 第2章②","text":"なまじひに語らむよりは、黙るこそなかなかよけれ。","target":"なかなか","question":"文脈上の「なかなか」の意味は","choices":["かえって","かなり","なかなか〜ない","ちょうど"],"answer":0,"reason":"『単語330 #140』なかなか＝かえって。「中途半端に話すより黙るほうがかえってよい」。","source":"古文基本例文"},{"id":"vocab-330-021","category":"単語の意味","chapter":"単語330 第4章①","text":"すだれの奥より聞こゆる琴の音、いとこころにくし。","target":"こころにくし","question":"文脈上の「こころにくし」の意味は","choices":["奥ゆかしい","憎らしい","不気味だ","気の毒だ"],"answer":0,"reason":"『単語330 #210』こころにくし＝奥ゆかしい（姿が見えず品が感じられる褒め言葉）。","source":"古文基本例文"},{"id":"vocab-330-022","category":"単語の意味","chapter":"単語330 第4章①","text":"幼き子を残して旅に出づるは、いとうしろめたし。","target":"うしろめたし","question":"文脈上の「うしろめたし」の意味は","choices":["心配だ・不安だ","悔しい","うらやましい","疎ましい"],"answer":0,"reason":"『単語330 #220』うしろめたし＝心配だ（後ろ側＝見ていない所が気がかり）。","source":"古文基本例文"},{"id":"vocab-330-023","category":"単語の意味","chapter":"単語330 第4章②","text":"父の病いとあつしと聞き、急ぎ帰りぬ。","target":"あつし","question":"文脈上の「あつし（篤し）」の意味は","choices":["病状が重い","気温が高い","愛情が深い","厚かましい"],"answer":0,"reason":"『単語330 #240』あつし＝病状が重い。「病」とセットで頻出。","source":"古文基本例文"},{"id":"vocab-330-024","category":"単語の意味","chapter":"単語330 第5章","text":"卑しき身にて姫君に文を奉るは、おほけなし。","target":"おほけなし","question":"文脈上の「おほけなし」の意味は","choices":["身の程知らずだ","気が小さい","おおらかだ","頼もしい"],"answer":0,"reason":"『単語330 #290』おほけなし＝身の程知らずだ（身分に不釣り合いで恐れ多い）。","source":"古文基本例文"},{"id":"short-trans-001","category":"現代語訳（短）","chapter":"Ch1 品詞・係り結び","text":"かかる花を、誰か愛でざらむ。","target":"誰か愛でざらむ","question":"傍線部の最も適切な現代語訳は","choices":["誰が愛さないだろうか（いや、誰もが愛する）","誰が愛しただろうか","誰が愛するのだろう","誰も愛してはいけない"],"answer":0,"reason":"「誰か〜ざらむ」は反語で「誰もが〜する」を意味する。","source":"古文基本例文"},{"id":"short-trans-002","category":"現代語訳（短）","chapter":"Ch4 助動詞②","text":"この道、夜に独りでは行かじ。","target":"行かじ","question":"傍線部の最も適切な現代語訳は","choices":["行くまい","行かなかった","行かねばならぬ","行くだろう"],"answer":0,"reason":"打消意志の助動詞「じ」で一人称文脈なので「行くまい」。","source":"古文基本例文"},{"id":"short-trans-003","category":"現代語訳（短）","chapter":"Ch6 助動詞④","text":"かの人は、かかる嘘をつくまじ。","target":"つくまじ","question":"傍線部の最も適切な現代語訳は","choices":["つくはずがない・つかないだろう","ついただろう","つくべきだ","つくな（禁止）"],"answer":0,"reason":"三人称を主語とした打消推量「まじ」なので「つくはずがない・つかないだろう」。","source":"古文基本例文"},{"id":"short-trans-004","category":"現代語訳（短）","chapter":"Ch4 助動詞②","text":"羽あらましかば、空を飛ばまし。","target":"羽あらましかば、空を飛ばまし","question":"傍線部の最も適切な現代語訳は","choices":["もし羽があったなら、空を飛ぶだろうに","羽があるので、空を飛べる","羽があれば、空を飛ぶにちがいない","羽がないように、空は飛べない"],"answer":0,"reason":"「ましかば〜まし」は反実仮想の呼応。事実に反する仮定と帰結。","source":"古文基本例文"},{"id":"short-trans-005","category":"現代語訳（短）","chapter":"Ch5 助動詞③","text":"暗くなりぬ。とく帰りてむ。","target":"帰りてむ","question":"傍線部の最も適切な現代語訳は","choices":["きっと帰ろう（さっさと帰ろう）","もう帰った","帰っただろうか","帰るにちがいない"],"answer":0,"reason":"完了「つ」の未然形「て」＋意志「む」は、強意「きっと〜しよう」になる。","source":"古文基本例文"},{"id":"short-trans-006","category":"現代語訳（短）","chapter":"Ch5 助動詞③","text":"やがて雨降りなむ。","target":"降りなむ","question":"傍線部の最も適切な現代語訳は","choices":["きっと降るだろう","降ってほしい","降ってしまった","降らないだろう"],"answer":0,"reason":"連用形「降り」＋完了「ぬ」未然形「な」＋推量「む」で強意の推量「きっと〜だろう」。","source":"古文基本例文"},{"id":"short-trans-007","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"かかる名山を、一度見ばや。","target":"見ばや","question":"傍線部の最も適切な現代語訳は","choices":["見たいものだ","見てほしい","見ないだろう","見たならば"],"answer":0,"reason":"未然形＋終助詞「ばや」は自己の願望「〜したい」。","source":"古文基本例文"},{"id":"short-trans-008","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"我が母、長くすこやかにあらなむ。","target":"あらなむ","question":"傍線部の最も適切な現代語訳は","choices":["あってほしい（お過ごしになってほしい）","きっとあるだろう","あった","ないだろう"],"answer":0,"reason":"ラ変「あり」の未然形「あら」＋終助詞「なむ」で他者・事態への願望「〜してほしい」。","source":"古文基本例文"},{"id":"short-trans-009","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"夜更けたり。え行かず。","target":"え行かず","question":"傍線部の最も適切な現代語訳は","choices":["行くことができない","行かないつもりだ","行ってはならない","行かなかった"],"answer":0,"reason":"副詞「え」＋打消「ず」の呼応は不可能「〜できない」。","source":"古文基本例文"},{"id":"short-trans-010","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"そのよし、さらに知らず。","target":"さらに知らず","question":"傍線部の最も適切な現代語訳は","choices":["まったく知らない","もっと知らない","改めて知る","まだ知らない"],"answer":0,"reason":"副詞「さらに」＋打消「ず」の呼応は全否定「まったく〜ない」。","source":"古文基本例文"},{"id":"short-trans-011","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"ゆめ人に語るな。","target":"ゆめ人に語るな","question":"傍線部の最も適切な現代語訳は","choices":["決して人に語るな","夢の中で人に語るな","ぜひ人に語れ","おそらく人に語らない"],"answer":0,"reason":"副詞「ゆめ」＋禁止「な」の呼応は強い禁止「決して〜するな」。","source":"古文基本例文"},{"id":"short-trans-012","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"その文、いまだ届かず。","target":"いまだ届かず","question":"傍線部の最も適切な現代語訳は","choices":["まだ届いていない","すでに届いた","決して届かない","届くはずがない"],"answer":0,"reason":"副詞「いまだ」＋打消「ず」は「まだ〜ない」。","source":"古文基本例文"},{"id":"short-trans-013","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"雨の夜、ひとりな出でそ。","target":"な出でそ","question":"傍線部の最も適切な現代語訳は","choices":["出てはいけない（出ないでくれ）","出てしまった","出てほしい","出ているのだ"],"answer":0,"reason":"「な＋連用形＋そ」は禁止を表す呼応。","source":"古文基本例文"},{"id":"short-trans-014","category":"現代語訳（短）","chapter":"Ch5 助動詞③","text":"今ごろ、都に花咲きぬらむ。","target":"咲きぬらむ","question":"傍線部の最も適切な現代語訳は","choices":["もう咲いているだろう","きっと咲いたにちがいない（過去）","咲いてほしい","咲くらしい（伝聞）"],"answer":0,"reason":"完了「ぬ」＋現在推量「らむ」で「今ごろもう〜してしまっているだろう」。","source":"古文基本例文"},{"id":"short-trans-015","category":"現代語訳（短）","chapter":"Ch5 助動詞③","text":"昔、ここに歌人住みけむ。","target":"住みけむ","question":"傍線部の最も適切な現代語訳は","choices":["住んでいたのだろう","住むだろう","住んでいるようだ","住みたいものだ"],"answer":0,"reason":"過去推量「けむ」なので「〜したのだろう・〜ていたのだろう」。","source":"古文基本例文"},{"id":"short-trans-016","category":"現代語訳（短）","chapter":"Ch6 助動詞④","text":"籬の外より、笛を吹くなり。","target":"吹くなり","question":"傍線部の最も適切な現代語訳は","choices":["吹いているようだ（音が聞こえる）","吹くのである","吹きたい","吹いてしまった"],"answer":0,"reason":"四段「吹く」の終止形＋「なり」なので音に基づく推定「吹いているようだ」。","source":"古文基本例文"},{"id":"short-trans-017","category":"現代語訳（短）","chapter":"Ch6 助動詞④","text":"かの人は、まことにかしこかるめり。","target":"かしこかるめり","question":"傍線部の最も適切な現代語訳は","choices":["すぐれているようだ","すぐれていたそうだ","すぐれていた","すぐれていないようだ"],"answer":0,"reason":"形容詞カリ活用連体形「かしこかる」＋推定「めり」なので視覚的推定「〜ようだ」。","source":"古文基本例文"},{"id":"short-trans-018","category":"現代語訳（短）","chapter":"Ch4 助動詞②","text":"春ならねば、花も咲かざりけり。","target":"咲かざりけり","question":"傍線部の最も適切な現代語訳は","choices":["咲かなかった（のだなあ）","咲くだろう","咲かないだろう","咲いている"],"answer":0,"reason":"打消「ず」連用形「ざり」＋過去・詠嘆「けり」なので「咲かなかった」。","source":"古文基本例文"},{"id":"short-trans-019","category":"現代語訳（短）","chapter":"Ch6 助動詞④","text":"かかる時は、急ぎ帰るべかりけり。","target":"帰るべかりけり","question":"傍線部の最も適切な現代語訳は","choices":["帰るべきだったのだなあ","帰らなかった","帰るまい","帰りたい"],"answer":0,"reason":"当然「べし」連用形「べかり」＋気づきの詠嘆・過去「けり」で「帰るべきだった」。","source":"古文基本例文"},{"id":"short-trans-020","category":"現代語訳（短）","chapter":"Ch4 助動詞②","text":"京にて、よき書を読みまほし。","target":"読みまほし","question":"傍線部の最も適切な現代語訳は","choices":["読みたい","読んでほしい","読むだろう","読むべきだ"],"answer":0,"reason":"希望の助動詞「まほし」なので「読みたい」。","source":"古文基本例文"},{"id":"short-trans-021","category":"現代語訳（短）","chapter":"Ch5 助動詞③","text":"故郷の山を、とく見たし。","target":"見たし","question":"傍線部の最も適切な現代語訳は","choices":["見たい","見た","見ている","見られる"],"answer":0,"reason":"連用形「見」＋希望の助動詞「たし」なので「見たい」。","source":"古文基本例文"},{"id":"short-trans-022","category":"現代語訳（短）","chapter":"Ch7 助詞","text":"雨は降れども、道を行くべし。","target":"降れども","question":"傍線部の最も適切な現代語訳は","choices":["降るけれども","降るならば","降るので","降ってすぐ"],"answer":0,"reason":"已然形「降れ」＋逆接確定条件「ども」なので「降るけれども」。","source":"古文基本例文"},{"id":"subject-001","category":"主語の判定","chapter":"読解基礎","text":"翁、竹を見つけて、引き寄せたれば、中に小さき子ありけり。","target":"引き寄せたれば","question":"傍線部「引き寄せたれば」の主語は","choices":["翁","小さき子","竹","帝"],"answer":0,"reason":"接続助詞「て」の前後は同じ主語が継続するため、主語は「翁」。","source":"古文基本例文"},{"id":"subject-002","category":"主語の判定","chapter":"読解基礎","text":"男、姫に文を奉りけるに、いみじく笑ひたまふ。","target":"笑ひたまふ","question":"傍線部「笑ひたまふ」の主語は","choices":["姫","男","使者","作者"],"answer":0,"reason":"接続助詞「に」で主語が変わり、尊敬語「たまふ」が付いているので高貴な「姫」。","source":"古文基本例文"},{"id":"subject-003","category":"主語の判定","chapter":"読解基礎","text":"従者、馬を引きて参れば、大納言、いと喜びて乗りたまふ。","target":"乗りたまふ","question":"傍線部「乗りたまふ」の主語は","choices":["大納言","従者","馬","読者"],"answer":0,"reason":"「参る（謙譲）」の主語は従者、「ば」で主語転換し「乗りたまふ（尊敬）」は大納言。","source":"古文基本例文"},{"id":"subject-004","category":"主語の判定","chapter":"読解基礎","text":"僧、寺を出でて、山に登りつつ、経を読みけり。","target":"読みけり","question":"傍線部「読みけり」の主語は","choices":["僧","寺の人","村人","童"],"answer":0,"reason":"接続助詞「て」「つつ」はいずれも同一主語を継続させるので「僧」。","source":"古文基本例文"},{"id":"subject-005","category":"主語の判定","chapter":"読解基礎","text":"翁、帝に申し上げたるに、深く御覧じて、御衣を賜ひぬ。","target":"賜ひぬ","question":"傍線部「賜ひぬ」の主語は","choices":["帝","翁","従者","姫"],"answer":0,"reason":"「に」で主語が変わり、最高敬語「御覧ず」と尊敬「賜ふ（お与えになる）」が続くので「帝」。","source":"古文基本例文"},{"id":"subject-006","category":"主語の判定","chapter":"読解基礎","text":"男、友の門をたたけども、答へず。","target":"答へず","question":"傍線部「答へず」の主語は","choices":["友（家の主）","男","従者","隣人"],"answer":0,"reason":"逆接の接続助詞「ども」の前後は主語が入れ替わりやすいので「友」。","source":"古文基本例文"},{"id":"subject-007","category":"主語の判定","chapter":"読解基礎","text":"姫君、歌を詠みて遣はしたるを、中将、涙を流して見たまふ。","target":"見たまふ","question":"傍線部「見たまふ」の主語は","choices":["中将","姫君","女房","使者"],"answer":0,"reason":"接続助詞「を」で主語が転換し、直後の「中将」がそのまま主語になる。","source":"古文基本例文"},{"id":"subject-008","category":"主語の判定","chapter":"読解基礎","text":"女房、御返りを啓しければ、中宮は微笑ませたまふ。","target":"啓しければ","question":"傍線部「啓しければ」の主語は","choices":["女房","中宮","帝","作者"],"answer":0,"reason":"「啓す」は中宮などへ申し上げる謙譲語なので、主語は仕える側の「女房」。","source":"古文基本例文"},{"id":"subject-009","category":"主語の判定","chapter":"読解基礎","text":"大将、召使に「とく文を持て参れ」と宣へば、畏まりて走り出でぬ。","target":"走り出でぬ","question":"傍線部「走り出でぬ」の主語は","choices":["召使","大将","姫君","作者"],"answer":0,"reason":"「ば」で主語転換し、「畏まりて（かしこまって）」を受けるので目下の「召使」。","source":"古文基本例文"},{"id":"subject-010","category":"主語の判定","chapter":"読解基礎","text":"男、急ぎ出でむとしながら、立ち止まりて振り返りぬ。","target":"振り返りぬ","question":"傍線部「振り返りぬ」の主語は","choices":["男","家の人","通りすがりの人","友"],"answer":0,"reason":"動作並行の「ながら」は同じ主語が継続するので「男」。","source":"古文基本例文"},{"id":"subject-011","category":"主語の判定","chapter":"読解基礎","text":"母君、姫に「いかで病癒えなむ」と言ひて、仏に祈りたまふ。","target":"祈りたまふ","question":"傍線部「祈りたまふ」の主語は","choices":["母君","姫","仏","僧"],"answer":0,"reason":"「言ひて」で同一主語が継続するので、発言主である「母君」。","source":"古文基本例文"},{"id":"subject-012","category":"主語の判定","chapter":"読解基礎","text":"童、師に問ひければ、「それは古き歌なり」と答へたまふ。","target":"答へたまふ","question":"傍線部「答へたまふ」の主語は","choices":["師","童","作者","友"],"answer":0,"reason":"「ば」で主語転換し、問いに答え尊敬語「たまふ」が使われるので目上の「師」。","source":"古文基本例文"},{"id":"subject-013","category":"主語の判定","chapter":"読解基礎","text":"帝、大納言を召し、御酒を賜ひて、歌を詠ませたまふ。","target":"詠ませたまふ","question":"傍線部「詠ませたまふ」で「詠む」動作をしたのは誰か","choices":["大納言","帝","女房","使者"],"answer":0,"reason":"「せたまふ」は使役＋尊敬の構文。帝が（大納言に）詠ませなさったので、詠んだのは「大納言」。","source":"古文基本例文"},{"id":"subject-014","category":"主語の判定","chapter":"読解基礎","text":"翁、かの姫を呼び出でて、帝の御使ひに対面させ奉る。","target":"対面させ奉る","question":"傍線部「対面させ奉る」の主語は","choices":["翁","姫","帝","御使ひ"],"answer":0,"reason":"「呼び出でて」と「て」で継続し、謙譲語「奉る（使ひへ）」が付くので「翁」。","source":"古文基本例文"},{"id":"subject-015","category":"主語の判定","chapter":"読解基礎","text":"法師、川を渡らむとせしに、舟、岸に着きぬ。","target":"着きぬ","question":"傍線部「着きぬ」の主語は","choices":["舟","法師","渡し守","岸"],"answer":0,"reason":"「に」で主語転換し、直後の「舟」が主語になっている。","source":"古文基本例文"},{"id":"subject-016","category":"主語の判定","chapter":"読解基礎","text":"兄、弟に琴を弾かせて、黙して聴きゐたり。","target":"聴きゐたり","question":"傍線部「聴きゐたり」の主語は","choices":["兄","弟","父","母"],"answer":0,"reason":"「弾かせて」の主語は「兄」であり、「て」で継続するため「聴きゐたり」も「兄」。","source":"古文基本例文"},{"id":"subject-017","category":"主語の判定","chapter":"読解基礎","text":"大納言、「いざたまへ、月を見む」と言ふに、少将、うなづきて従ふ。","target":"従ふ","question":"傍線部「従ふ」の主語は","choices":["少将","大納言","従者","女房"],"answer":0,"reason":"「に」で主語転換し、直後に示された「少将」がうなずいて従った。","source":"古文基本例文"},{"id":"subject-018","category":"主語の判定","chapter":"読解基礎","text":"客、帰らむとて立ち上がれば、主、門まで送り出づ。","target":"送り出づ","question":"傍線部「送り出づ」の主語は","choices":["主","客","召使","隣人"],"answer":0,"reason":"「ば」で主語が変わり、「客」を見送る役割は「主」。","source":"古文基本例文"},{"id":"subject-019","category":"主語の判定","chapter":"読解基礎","text":"女、男の文を読みて涙を流せど、返りは書かざりけり。","target":"書かざりけり","question":"傍線部「書かざりけり」の主語は","choices":["女","男","母","使ひ"],"answer":0,"reason":"逆接「ど」は主語が変わることも多いが、返事を書く立場は文を受け取った「女」。","source":"古文基本例文"},{"id":"subject-020","category":"主語の判定","chapter":"読解基礎","text":"帝に奏しければ、ただちに御許しありけり。","target":"奏しければ","question":"傍線部「奏しければ」の主語として最も適切なものは","choices":["臣下（奏上する側）","帝","作者","読者"],"answer":0,"reason":"「奏す」は帝へ申し上げる謙譲語なので、主語は帝ではなく「臣下」。","source":"古文基本例文"},{"id":"subject-021","category":"主語の判定","chapter":"読解基礎","text":"使者、御文を差し出だすに、宮は御覧じてうち笑みたまふ。","target":"うち笑みたまふ","question":"傍線部「うち笑みたまふ」の主語は","choices":["宮","使者","作者","女房"],"answer":0,"reason":"「に」で主語が変わり、「御覧ず（尊敬）」「たまふ（尊敬）」から高貴な「宮」。","source":"古文基本例文"},{"id":"subject-022","category":"主語の判定","chapter":"読解基礎","text":"乳母、幼き君を抱き奉りて、静かに歌を歌ひけり。","target":"歌ひけり","question":"傍線部「歌ひけり」の主語は","choices":["乳母","幼き君","母君","女房"],"answer":0,"reason":"「奉りて」の主語は「乳母」であり、接続助詞「て」で同一主語が継続する。","source":"古文基本例文"}]</script>
+
+  <script>
+    (function (global) {
+      'use strict';
+
+      var DAY_MS = 86400000;
+      var RETRY_MS = 10 * 60 * 1000;
+      var STAT_TIME_CAP_MS = 60000;
+      var MAX_HISTORY = 200;
+      var INTERVAL_STAGES = [1, 3, 7, 14, 30, 60];
+
+      var DEFAULT_SETTINGS = {
+        sessionSize: 20,
+        speedThresholdMs: 5000,
+        fixKatsuyoOrder: true,
+        enabledCategories: [],
+        enabledChapters: []
+      };
+
+      function createEmptyState(allCategories, allChapters) {
+        return {
+          version: 1,
+          settings: {
+            sessionSize: DEFAULT_SETTINGS.sessionSize,
+            speedThresholdMs: DEFAULT_SETTINGS.speedThresholdMs,
+            fixKatsuyoOrder: DEFAULT_SETTINGS.fixKatsuyoOrder,
+            enabledCategories: allCategories.slice(),
+            enabledChapters: allChapters.slice()
+          },
+          progress: {},
+          history: [],
+          excludedIds: []
+        };
+      }
+
+      function computeNextSrs(prev, isCorrect, elapsedMs, speedThresholdMs, now) {
+        var base = prev || {
+          attempts: 0,
+          correct: 0,
+          fastCorrect: 0,
+          totalMs: 0,
+          lastMs: 0,
+          lastOutcome: null,
+          stage: 0,
+          intervalDays: 0,
+          dueAt: 0,
+          updatedAt: 0
+        };
+        var safeElapsed = Math.max(0, Number.isFinite(elapsedMs) ? Math.round(elapsedMs) : 0);
+        var cappedForStats = Math.min(safeElapsed, STAT_TIME_CAP_MS);
+        var threshold = Number.isFinite(speedThresholdMs) && speedThresholdMs > 0 ? speedThresholdMs : 5000;
+
+        var outcome;
+        var nextStage;
+        var nextIntervalDays;
+        var nextDueAt;
+
+        if (!isCorrect) {
+          outcome = 'wrong';
+          nextStage = 0;
+          nextIntervalDays = 0;
+          nextDueAt = now + RETRY_MS;
+        } else if (safeElapsed <= threshold) {
+          outcome = 'fast_correct';
+          if (base.attempts === 0 || base.intervalDays === 0) {
+            nextStage = 0;
+            nextIntervalDays = INTERVAL_STAGES[0];
+          } else {
+            nextStage = Math.min((base.stage || 0) + 1, INTERVAL_STAGES.length - 1);
+            nextIntervalDays = INTERVAL_STAGES[nextStage];
+          }
+          nextDueAt = now + Math.round(nextIntervalDays * DAY_MS);
+        } else {
+          outcome = 'slow_correct';
+          if (base.attempts === 0 || base.intervalDays === 0) {
+            nextStage = 0;
+            nextIntervalDays = 0.5;
+          } else {
+            var targetStage = Math.min((base.stage || 0) + 1, INTERVAL_STAGES.length - 1);
+            var targetDays = INTERVAL_STAGES[targetStage];
+            nextIntervalDays = Number((base.intervalDays + (targetDays - base.intervalDays) / 2).toFixed(2));
+            nextStage = nextIntervalDays >= targetDays ? targetStage : (base.stage || 0);
+          }
+          nextDueAt = now + Math.round(nextIntervalDays * DAY_MS);
+        }
+
+        return {
+          outcome: outcome,
+          record: {
+            attempts: base.attempts + 1,
+            correct: base.correct + (isCorrect ? 1 : 0),
+            fastCorrect: (base.fastCorrect || 0) + (outcome === 'fast_correct' ? 1 : 0),
+            totalMs: (base.totalMs || 0) + cappedForStats,
+            lastMs: safeElapsed,
+            lastOutcome: outcome,
+            stage: nextStage,
+            intervalDays: nextIntervalDays,
+            dueAt: nextDueAt,
+            updatedAt: now
+          }
+        };
+      }
+
+      function computeCategoryWeights(questions, progress) {
+        var tally = {};
+        for (var i = 0; i < questions.length; i++) {
+          var q = questions[i];
+          var cat = q.category;
+          if (!tally[cat]) tally[cat] = { attempts: 0, correct: 0 };
+          var rec = progress[q.id];
+          if (rec && rec.attempts > 0) {
+            tally[cat].attempts += rec.attempts;
+            tally[cat].correct += rec.correct;
+          }
+        }
+        var weights = {};
+        var cats = Object.keys(tally);
+        for (var j = 0; j < cats.length; j++) {
+          var c = cats[j];
+          var acc = tally[c].attempts >= 3 ? (tally[c].correct / tally[c].attempts) : 0.75;
+          weights[c] = Math.max(0.25, 1.35 - acc);
+        }
+        return weights;
+      }
+
+      function getFilteredPool(questions, state) {
+        var catSet = {};
+        var cats = (state.settings && state.settings.enabledCategories) || [];
+        for (var i = 0; i < cats.length; i++) catSet[cats[i]] = true;
+
+        var chSet = {};
+        var chs = (state.settings && state.settings.enabledChapters) || [];
+        for (var j = 0; j < chs.length; j++) chSet[chs[j]] = true;
+
+        var exSet = {};
+        var exs = state.excludedIds || [];
+        for (var k = 0; k < exs.length; k++) exSet[exs[k]] = true;
+
+        var pool = [];
+        for (var m = 0; m < questions.length; m++) {
+          var q = questions[m];
+          if (catSet[q.category] && chSet[q.chapter] && !exSet[q.id]) {
+            pool.push(q);
+          }
+        }
+        return pool;
+      }
+
+      function weightedSampleWithoutReplacement(items, count, weightFn, rng) {
+        var rand = rng || Math.random;
+        var remaining = items.slice();
+        var picked = [];
+        var limit = Math.min(count, remaining.length);
+
+        for (var i = 0; i < limit; i++) {
+          var totalWeight = 0;
+          var weights = [];
+          for (var j = 0; j < remaining.length; j++) {
+            var w = Math.max(0.01, weightFn(remaining[j]));
+            weights.push(w);
+            totalWeight += w;
+          }
+          var r = rand() * totalWeight;
+          var acc = 0;
+          var chosenIdx = remaining.length - 1;
+          for (var k = 0; k < weights.length; k++) {
+            acc += weights[k];
+            if (r <= acc) {
+              chosenIdx = k;
+              break;
+            }
+          }
+          picked.push(remaining[chosenIdx]);
+          remaining.splice(chosenIdx, 1);
+        }
+        return picked;
+      }
+
+      function buildSession(questions, state, now, rng) {
+        var pool = getFilteredPool(questions, state);
+        if (pool.length === 0) return [];
+
+        var size = Math.max(1, Math.min(pool.length, (state.settings && state.settings.sessionSize) || 20));
+        var progress = state.progress || {};
+
+        var dueItems = [];
+        var newItems = [];
+        var futureItems = [];
+
+        for (var i = 0; i < pool.length; i++) {
+          var q = pool[i];
+          var rec = progress[q.id];
+          if (!rec || rec.attempts === 0) {
+            newItems.push(q);
+          } else if (rec.dueAt <= now) {
+            dueItems.push(q);
+          } else {
+            futureItems.push(q);
+          }
+        }
+
+        dueItems.sort(function (a, b) {
+          var ra = progress[a.id];
+          var rb = progress[b.id];
+          var wa = ra.lastOutcome === 'wrong' ? 0 : 1;
+          var wb = rb.lastOutcome === 'wrong' ? 0 : 1;
+          if (wa !== wb) return wa - wb;
+          return ra.dueAt - rb.dueAt;
+        });
+
+        var result = [];
+        for (var d = 0; d < dueItems.length && result.length < size; d++) {
+          var dq = dueItems[d];
+          var drec = progress[dq.id];
+          result.push({
+            question: dq,
+            kind: drec && drec.lastOutcome === 'wrong' ? 'retry' : 'review'
+          });
+        }
+
+        if (result.length < size && newItems.length > 0) {
+          var weights = computeCategoryWeights(pool, progress);
+          var pickedNew = weightedSampleWithoutReplacement(
+            newItems,
+            size - result.length,
+            function (item) {
+              return weights[item.category] || 0.6;
+            },
+            rng
+          );
+          for (var n = 0; n < pickedNew.length; n++) {
+            result.push({ question: pickedNew[n], kind: 'new' });
+          }
+        }
+
+        if (result.length < size && futureItems.length > 0) {
+          futureItems.sort(function (a, b) {
+            return progress[a.id].dueAt - progress[b.id].dueAt;
+          });
+          for (var f = 0; f < futureItems.length && result.length < size; f++) {
+            result.push({ question: futureItems[f], kind: 'review' });
+          }
+        }
+
+        return result;
+      }
+
+      function prepareChoices(question, fixKatsuyoOrder, rng) {
+        var rand = rng || Math.random;
+        var items = question.choices.map(function (label, idx) {
+          return { label: label, isCorrect: idx === question.answer, originalIndex: idx };
+        });
+
+        var shouldKeepOrder = fixKatsuyoOrder && question.category === '活用形';
+        if (!shouldKeepOrder) {
+          for (var i = items.length - 1; i > 0; i--) {
+            var j = Math.floor(rand() * (i + 1));
+            var tmp = items[i];
+            items[i] = items[j];
+            items[j] = tmp;
+          }
+        }
+
+        var answerIndex = 0;
+        var labels = [];
+        for (var k = 0; k < items.length; k++) {
+          labels.push(items[k].label);
+          if (items[k].isCorrect) answerIndex = k;
+        }
+        return { choices: labels, answerIndex: answerIndex };
+      }
+
+      function highlightTargetParts(text, target, targetIndex) {
+        if (!target) return [{ text: text, marked: false }];
+        var wantIdx = Number.isInteger(targetIndex) && targetIndex >= 0 ? targetIndex : 0;
+        var pos = 0;
+        var foundCount = 0;
+        var start = -1;
+        while (true) {
+          var idx = text.indexOf(target, pos);
+          if (idx === -1) break;
+          if (foundCount === wantIdx) {
+            start = idx;
+            break;
+          }
+          foundCount += 1;
+          pos = idx + target.length;
+        }
+        if (start === -1) return [{ text: text, marked: false }];
+        var parts = [];
+        if (start > 0) parts.push({ text: text.slice(0, start), marked: false });
+        parts.push({ text: text.slice(start, start + target.length), marked: true });
+        if (start + target.length < text.length) {
+          parts.push({ text: text.slice(start + target.length), marked: false });
+        }
+        return parts;
+      }
+
+      function formatInterval(intervalDays) {
+        if (intervalDays === 0) return '10分後に再出題';
+        if (intervalDays < 1) {
+          var hours = Math.round(intervalDays * 24);
+          return hours + '時間後';
+        }
+        if (Number.isInteger(intervalDays)) {
+          return intervalDays + '日後';
+        }
+        return intervalDays.toFixed(1).replace(/\.0$/, '') + '日後';
+      }
+
+      function computeStats(questions, state, now, allCategories) {
+        var progress = state.progress || {};
+        var exSet = {};
+        var exs = state.excludedIds || [];
+        for (var e = 0; e < exs.length; e++) exSet[exs[e]] = true;
+
+        var activeQuestions = questions.filter(function (q) { return !exSet[q.id]; });
+        var dueToday = 0;
+        var dueTomorrow = 0;
+        var dueWeek = 0;
+        var learnedCount = 0;
+
+        var tomorrowStart = now + DAY_MS;
+        var tomorrowEnd = now + DAY_MS * 2;
+        var weekEnd = now + DAY_MS * 7;
+
+        var byCategory = {};
+        for (var c = 0; c < allCategories.length; c++) {
+          byCategory[allCategories[c]] = {
+            category: allCategories[c],
+            totalQuestions: 0,
+            learnedQuestions: 0,
+            attempts: 0,
+            correct: 0,
+            fastCorrect: 0,
+            totalMs: 0
+          };
+        }
+
+        for (var i = 0; i < activeQuestions.length; i++) {
+          var q = activeQuestions[i];
+          var bucket = byCategory[q.category];
+          if (bucket) bucket.totalQuestions += 1;
+
+          var rec = progress[q.id];
+          if (rec && rec.attempts > 0) {
+            learnedCount += 1;
+            if (rec.dueAt <= now) {
+              dueToday += 1;
+              dueWeek += 1;
+            } else if (rec.dueAt <= weekEnd) {
+              dueWeek += 1;
+              if (rec.dueAt >= tomorrowStart && rec.dueAt <= tomorrowEnd) {
+                dueTomorrow += 1;
+              } else if (rec.dueAt < tomorrowStart) {
+                dueToday += 0;
+              }
+            }
+
+            if (bucket) {
+              bucket.learnedQuestions += 1;
+              bucket.attempts += rec.attempts;
+              bucket.correct += rec.correct;
+              bucket.fastCorrect += (rec.fastCorrect || 0);
+              bucket.totalMs += (rec.totalMs || 0);
+            }
+          }
+        }
+
+        var categoryRows = allCategories.map(function (cat) {
+          var b = byCategory[cat];
+          var accuracy = b.attempts > 0 ? b.correct / b.attempts : null;
+          var fastRate = b.attempts > 0 ? b.fastCorrect / b.attempts : null;
+          var avgMs = b.attempts > 0 ? b.totalMs / b.attempts : null;
+          var status = 'unstarted';
+          if (b.attempts > 0) {
+            status = accuracy >= 0.9 && avgMs <= ((state.settings && state.settings.speedThresholdMs) || 5000)
+              ? 'mastered'
+              : (accuracy < 0.75 ? 'weak' : 'progress');
+          }
+          return {
+            category: cat,
+            totalQuestions: b.totalQuestions,
+            learnedQuestions: b.learnedQuestions,
+            attempts: b.attempts,
+            accuracy: accuracy,
+            fastRate: fastRate,
+            avgMs: avgMs,
+            status: status
+          };
+        });
+
+        return {
+          totalActive: activeQuestions.length,
+          learnedCount: learnedCount,
+          excludedCount: exs.length,
+          dueToday: dueToday,
+          dueTomorrow: dueTomorrow,
+          dueWeek: dueWeek,
+          categoryRows: categoryRows
+        };
+      }
+
+      function validateImportedState(rawText, validIdsSet, allCategories, allChapters) {
+        var parsed;
+        try {
+          parsed = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+        } catch (err) {
+          return { ok: false, error: 'JSONの形式が不正です。' };
+        }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return { ok: false, error: 'バックアップデータの形式が不正です。' };
+        }
+        if (parsed.version !== 1) {
+          return { ok: false, error: '未対応のバージョンです（version: 1 のみ対応）。' };
+        }
+
+        var catAllow = {};
+        for (var c = 0; c < allCategories.length; c++) catAllow[allCategories[c]] = true;
+        var chAllow = {};
+        for (var h = 0; h < allChapters.length; h++) chAllow[allChapters[h]] = true;
+
+        var s = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+        var sessionSize = Number.isInteger(s.sessionSize) ? Math.max(5, Math.min(50, s.sessionSize)) : 20;
+        var speedThresholdMs = Number.isFinite(s.speedThresholdMs)
+          ? Math.max(1000, Math.min(30000, Math.round(s.speedThresholdMs)))
+          : 5000;
+        var fixKatsuyoOrder = typeof s.fixKatsuyoOrder === 'boolean' ? s.fixKatsuyoOrder : true;
+
+        var enabledCategories = Array.isArray(s.enabledCategories)
+          ? s.enabledCategories.filter(function (x) { return typeof x === 'string' && catAllow[x]; })
+          : allCategories.slice();
+        if (enabledCategories.length === 0) enabledCategories = allCategories.slice();
+
+        var enabledChapters = Array.isArray(s.enabledChapters)
+          ? s.enabledChapters.filter(function (x) { return typeof x === 'string' && chAllow[x]; })
+          : allChapters.slice();
+        if (enabledChapters.length === 0) enabledChapters = allChapters.slice();
+
+        var cleanProgress = {};
+        var rawProg = parsed.progress;
+        var importedProgressCount = 0;
+        if (rawProg && typeof rawProg === 'object' && !Array.isArray(rawProg)) {
+          var keys = Object.keys(rawProg);
+          for (var i = 0; i < keys.length; i++) {
+            var id = keys[i];
+            if (validIdsSet && !validIdsSet.has(id)) continue;
+            var r = rawProg[id];
+            if (!r || typeof r !== 'object' || Array.isArray(r)) continue;
+            if (!Number.isInteger(r.attempts) || r.attempts < 0) continue;
+            if (!Number.isInteger(r.correct) || r.correct < 0 || r.correct > r.attempts) continue;
+            cleanProgress[id] = {
+              attempts: r.attempts,
+              correct: r.correct,
+              fastCorrect: Number.isInteger(r.fastCorrect) && r.fastCorrect >= 0 ? Math.min(r.fastCorrect, r.correct) : 0,
+              totalMs: Number.isFinite(r.totalMs) && r.totalMs >= 0 ? r.totalMs : 0,
+              lastMs: Number.isFinite(r.lastMs) && r.lastMs >= 0 ? r.lastMs : 0,
+              lastOutcome: (r.lastOutcome === 'fast_correct' || r.lastOutcome === 'slow_correct' || r.lastOutcome === 'wrong') ? r.lastOutcome : null,
+              stage: Number.isInteger(r.stage) ? Math.max(0, Math.min(INTERVAL_STAGES.length - 1, r.stage)) : 0,
+              intervalDays: Number.isFinite(r.intervalDays) && r.intervalDays >= 0 ? r.intervalDays : 0,
+              dueAt: Number.isFinite(r.dueAt) && r.dueAt >= 0 ? r.dueAt : 0,
+              updatedAt: Number.isFinite(r.updatedAt) && r.updatedAt >= 0 ? r.updatedAt : 0
+            };
+            importedProgressCount += 1;
+          }
+        }
+
+        var cleanHistory = [];
+        if (Array.isArray(parsed.history)) {
+          for (var j = 0; j < parsed.history.length; j++) {
+            var item = parsed.history[j];
+            if (!item || typeof item !== 'object') continue;
+            if (!Number.isFinite(item.ts) || !Number.isInteger(item.total) || item.total <= 0) continue;
+            if (!Number.isInteger(item.correct) || item.correct < 0 || item.correct > item.total) continue;
+            var cleanByCat = {};
+            if (item.byCategory && typeof item.byCategory === 'object') {
+              var bcKeys = Object.keys(item.byCategory);
+              for (var k = 0; k < bcKeys.length; k++) {
+                var catName = bcKeys[k];
+                if (!catAllow[catName]) continue;
+                var b = item.byCategory[catName];
+                if (!b || !Number.isInteger(b.total) || b.total <= 0 || !Number.isInteger(b.correct)) continue;
+                cleanByCat[catName] = {
+                  total: b.total,
+                  correct: Math.max(0, Math.min(b.total, b.correct)),
+                  totalMs: Number.isFinite(b.totalMs) && b.totalMs >= 0 ? b.totalMs : 0
+                };
+              }
+            }
+            cleanHistory.push({
+              ts: item.ts,
+              total: item.total,
+              correct: item.correct,
+              fastCorrect: Number.isInteger(item.fastCorrect) ? Math.max(0, Math.min(item.correct, item.fastCorrect)) : 0,
+              avgMs: Number.isFinite(item.avgMs) && item.avgMs >= 0 ? item.avgMs : 0,
+              durationMs: Number.isFinite(item.durationMs) && item.durationMs >= 0 ? item.durationMs : 0,
+              byCategory: cleanByCat
+            });
+          }
+        }
+        if (cleanHistory.length > MAX_HISTORY) {
+          cleanHistory = cleanHistory.slice(cleanHistory.length - MAX_HISTORY);
+        }
+
+        var cleanExcluded = [];
+        var seenEx = {};
+        if (Array.isArray(parsed.excludedIds)) {
+          for (var x = 0; x < parsed.excludedIds.length; x++) {
+            var eid = parsed.excludedIds[x];
+            if (typeof eid !== 'string' || seenEx[eid]) continue;
+            if (validIdsSet && !validIdsSet.has(eid)) continue;
+            seenEx[eid] = true;
+            cleanExcluded.push(eid);
+          }
+        }
+
+        return {
+          ok: true,
+          state: {
+            version: 1,
+            settings: {
+              sessionSize: sessionSize,
+              speedThresholdMs: speedThresholdMs,
+              fixKatsuyoOrder: fixKatsuyoOrder,
+              enabledCategories: enabledCategories,
+              enabledChapters: enabledChapters
+            },
+            progress: cleanProgress,
+            history: cleanHistory,
+            excludedIds: cleanExcluded
+          },
+          summary: {
+            progressCount: importedProgressCount,
+            historyCount: cleanHistory.length,
+            excludedCount: cleanExcluded.length
+          }
+        };
+      }
+
+      global.KobunDrillEngine = {
+        DAY_MS: DAY_MS,
+        RETRY_MS: RETRY_MS,
+        STAT_TIME_CAP_MS: STAT_TIME_CAP_MS,
+        MAX_HISTORY: MAX_HISTORY,
+        INTERVAL_STAGES: INTERVAL_STAGES,
+        DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+        createEmptyState: createEmptyState,
+        computeNextSrs: computeNextSrs,
+        computeCategoryWeights: computeCategoryWeights,
+        getFilteredPool: getFilteredPool,
+        buildSession: buildSession,
+        prepareChoices: prepareChoices,
+        highlightTargetParts: highlightTargetParts,
+        formatInterval: formatInterval,
+        computeStats: computeStats,
+        validateImportedState: validateImportedState
+      };
+    })(typeof window !== 'undefined' ? window : globalThis);
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var Engine = window.KobunDrillEngine;
+      var STORAGE_KEY = 'kobun_drill_state_v1';
+      var THEME_KEY = 'kobun_drill_theme_v1';
+
+      var rawJsonEl = document.getElementById('questions-data');
+      var QUESTIONS = [];
+      try {
+        QUESTIONS = JSON.parse(rawJsonEl ? rawJsonEl.textContent : '[]');
+      } catch (e) {
+        QUESTIONS = [];
+      }
+
+      var QUESTION_MAP = {};
+      var VALID_IDS = new Set();
+      var ALL_CATEGORIES = [];
+      var catSeen = {};
+      var ALL_CHAPTERS = [];
+      var chSeen = {};
+
+      for (var i = 0; i < QUESTIONS.length; i++) {
+        var q = QUESTIONS[i];
+        QUESTION_MAP[q.id] = q;
+        VALID_IDS.add(q.id);
+        if (!catSeen[q.category]) {
+          catSeen[q.category] = true;
+          ALL_CATEGORIES.push(q.category);
+        }
+        if (!chSeen[q.chapter]) {
+          chSeen[q.chapter] = true;
+          ALL_CHAPTERS.push(q.chapter);
+        }
+      }
+
+      ALL_CHAPTERS.sort(function (a, b) {
+        return a.localeCompare(b, 'ja');
+      });
+
+      function loadState() {
+        var empty = Engine.createEmptyState(ALL_CATEGORIES, ALL_CHAPTERS);
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return empty;
+          var checked = Engine.validateImportedState(raw, VALID_IDS, ALL_CATEGORIES, ALL_CHAPTERS);
+          if (checked.ok) return checked.state;
+        } catch (e) {
+          return empty;
+        }
+        return empty;
+      }
+
+      var state = loadState();
+      var currentView = 'drill';
+      var session = [];
+      var sessionIndex = 0;
+      var sessionResults = [];
+      var sessionIsRetryOnly = false;
+      var currentPrepared = null;
+      var answeredCurrent = false;
+      var resultReviewTab = 'wrong';
+      var settingsDirty = false;
+      var pendingResetConfirm = false;
+
+      // Active timer (pauses while hidden or away from drill view)
+      var timerAccumMs = 0;
+      var timerStartedAt = null;
+      var timerRafId = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showSettingsNotice('ブラウザの保存領域への書き込みに失敗しました。', 'warn');
+        }
+      }
+
+      function createSvgIcon(kind) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('class', 'icon-svg');
+        svg.setAttribute('aria-hidden', 'true');
+
+        if (kind === 'circle') {
+          var c = document.createElementNS(ns, 'circle');
+          c.setAttribute('cx', '12');
+          c.setAttribute('cy', '12');
+          c.setAttribute('r', '8');
+          svg.appendChild(c);
+        } else if (kind === 'clock') {
+          var c2 = document.createElementNS(ns, 'circle');
+          c2.setAttribute('cx', '12');
+          c2.setAttribute('cy', '12');
+          c2.setAttribute('r', '8');
+          svg.appendChild(c2);
+          var p = document.createElementNS(ns, 'path');
+          p.setAttribute('d', 'M12 8v4l3 2');
+          svg.appendChild(p);
+        } else if (kind === 'cross') {
+          var l1 = document.createElementNS(ns, 'line');
+          l1.setAttribute('x1', '6');
+          l1.setAttribute('y1', '6');
+          l1.setAttribute('x2', '18');
+          l1.setAttribute('y2', '18');
+          svg.appendChild(l1);
+          var l2 = document.createElementNS(ns, 'line');
+          l2.setAttribute('x1', '18');
+          l2.setAttribute('y1', '6');
+          l2.setAttribute('x2', '6');
+          l2.setAttribute('y2', '18');
+          svg.appendChild(l2);
+        }
+        return svg;
+      }
+
+      function renderHighlightedText(container, text, target, targetIndex) {
+        while (container.firstChild) container.removeChild(container.firstChild);
+        var parts = Engine.highlightTargetParts(text, target, targetIndex);
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].marked) {
+            var mark = document.createElement('mark');
+            mark.className = 'target-span';
+            mark.textContent = parts[i].text;
+            container.appendChild(mark);
+          } else {
+            container.appendChild(document.createTextNode(parts[i].text));
+          }
+        }
+      }
+
+      function formatSec(ms) {
+        return (ms / 1000).toFixed(1) + '秒';
+      }
+
+      function formatDuration(ms) {
+        var totalSec = Math.round(ms / 1000);
+        var min = Math.floor(totalSec / 60);
+        var sec = totalSec % 60;
+        return min + ':' + (sec < 10 ? '0' : '') + sec;
+      }
+
+      // Timer helpers
+      function getElapsedMs() {
+        if (timerStartedAt === null) return timerAccumMs;
+        return timerAccumMs + (Date.now() - timerStartedAt);
+      }
+
+      function stopTimerLoop() {
+        if (timerRafId !== null) {
+          cancelAnimationFrame(timerRafId);
+          timerRafId = null;
+        }
+      }
+
+      function pauseTimer() {
+        if (timerStartedAt !== null) {
+          timerAccumMs += Date.now() - timerStartedAt;
+          timerStartedAt = null;
+        }
+        stopTimerLoop();
+      }
+
+      function updateTimerDisplay() {
+        var ms = getElapsedMs();
+        var timerEl = document.getElementById('drill-timer');
+        var valEl = document.getElementById('drill-timer-val');
+        var overEl = document.getElementById('drill-timer-over');
+        if (valEl) valEl.textContent = formatSec(ms);
+        var isOver = ms > state.settings.speedThresholdMs;
+        if (timerEl) timerEl.classList.toggle('over', isOver);
+        if (overEl) overEl.style.display = isOver ? 'inline' : 'none';
+      }
+
+      function tickTimer() {
+        if (timerStartedAt === null) return;
+        updateTimerDisplay();
+        timerRafId = requestAnimationFrame(tickTimer);
+      }
+
+      function resumeTimer() {
+        if (answeredCurrent || currentView !== 'drill' || session.length === 0) return;
+        if (document.visibilityState === 'hidden') return;
+        if (timerStartedAt === null) {
+          timerStartedAt = Date.now();
+        }
+        stopTimerLoop();
+        tickTimer();
+      }
+
+      function resetAndStartTimer() {
+        pauseTimer();
+        timerAccumMs = 0;
+        updateTimerDisplay();
+        resumeTimer();
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') {
+          pauseTimer();
+        } else {
+          resumeTimer();
+        }
+      });
+
+      // Theme
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        var label = document.getElementById('theme-label');
+        if (label) label.textContent = theme === 'dark' ? '暗' : '明';
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (e) {
+          // ignore
+        }
+        if (currentView === 'stats') {
+          renderCharts();
+        }
+      }
+
+      var themeBtn = document.getElementById('theme-toggle');
+      applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+      themeBtn.addEventListener('click', function () {
+        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+
+      // Navigation
+      function switchView(viewName) {
+        if (viewName !== 'drill') {
+          pauseTimer();
+        }
+        currentView = viewName;
+
+        var sections = ['drill', 'result', 'stats', 'settings'];
+        for (var i = 0; i < sections.length; i++) {
+          var sec = document.getElementById('view-' + sections[i]);
+          if (sec) sec.classList.toggle('active', sections[i] === viewName);
+        }
+
+        var tabs = document.querySelectorAll('.nav-tab');
+        for (var j = 0; j < tabs.length; j++) {
+          var target = tabs[j].getAttribute('data-view-target');
+          tabs[j].classList.toggle('active', target === viewName || (viewName === 'result' && target === 'drill'));
+        }
+
+        if (viewName === 'drill') {
+          if (session.length === 0 && Engine.getFilteredPool(QUESTIONS, state).length > 0) {
+            startNewSession();
+          } else {
+            resumeTimer();
+          }
+        } else if (viewName === 'stats') {
+          renderStats();
+        } else if (viewName === 'settings') {
+          renderSettings();
+        }
+      }
+
+      document.addEventListener('click', function (ev) {
+        var target = ev.target.closest('[data-view-target]');
+        if (!target) return;
+        var v = target.getAttribute('data-view-target');
+        if (v) switchView(v);
+      });
+
+      // Drill logic
+      function startNewSession(customItems, isRetry) {
+        settingsDirty = false;
+        var restartBar = document.getElementById('settings-restart-bar');
+        if (restartBar) restartBar.style.display = 'none';
+
+        sessionIsRetryOnly = Boolean(isRetry);
+        session = Array.isArray(customItems)
+          ? customItems
+          : Engine.buildSession(QUESTIONS, state, Date.now());
+        sessionIndex = 0;
+        sessionResults = [];
+        renderCurrentQuestion();
+      }
+
+      function renderCurrentQuestion() {
+        var emptyEl = document.getElementById('drill-empty');
+        var activeEl = document.getElementById('drill-active');
+        var feedbackBox = document.getElementById('feedback-box');
+
+        if (session.length === 0) {
+          pauseTimer();
+          emptyEl.style.display = 'flex';
+          activeEl.style.display = 'none';
+          return;
+        }
+
+        emptyEl.style.display = 'none';
+        activeEl.style.display = 'flex';
+        feedbackBox.style.display = 'none';
+        feedbackBox.className = 'feedback-box';
+        answeredCurrent = false;
+
+        var entry = session[sessionIndex];
+        var q = entry.question;
+        currentPrepared = Engine.prepareChoices(q, state.settings.fixKatsuyoOrder);
+
+        document.getElementById('drill-progress-text').textContent =
+          (sessionIndex + 1) + ' / ' + session.length;
+        var pct = Math.round(((sessionIndex) / session.length) * 100);
+        document.getElementById('drill-progress-fill').style.width = pct + '%';
+
+        var poolLen = Engine.getFilteredPool(QUESTIONS, state).length;
+        document.getElementById('drill-pool-info').textContent =
+          sessionIsRetryOnly ? '誤答復習' : ('対象 ' + poolLen + '問');
+
+        document.getElementById('question-meta-text').textContent =
+          q.category + ' · ' + q.chapter;
+
+        var kindBadge = document.getElementById('question-kind-badge');
+        kindBadge.className = 'kind-badge';
+        if (entry.kind === 'retry') {
+          kindBadge.textContent = '再出題';
+          kindBadge.classList.add('retry');
+        } else if (entry.kind === 'review') {
+          kindBadge.textContent = '復習';
+          kindBadge.classList.add('review');
+        } else {
+          kindBadge.textContent = '新規';
+        }
+
+        renderHighlightedText(
+          document.getElementById('question-text'),
+          q.text,
+          q.target,
+          q.targetIndex
+        );
+        document.getElementById('question-source').textContent = '出典：' + q.source;
+        document.getElementById('question-prompt').textContent = q.question;
+
+        var choicesEl = document.getElementById('choices-list');
+        while (choicesEl.firstChild) choicesEl.removeChild(choicesEl.firstChild);
+
+        for (var i = 0; i < currentPrepared.choices.length; i++) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.setAttribute('data-choice-idx', String(i));
+
+          var keySpan = document.createElement('span');
+          keySpan.className = 'choice-key';
+          keySpan.textContent = String(i + 1);
+
+          var labelSpan = document.createElement('span');
+          labelSpan.className = 'choice-label';
+          labelSpan.textContent = currentPrepared.choices[i];
+
+          var markSpan = document.createElement('span');
+          markSpan.className = 'choice-mark';
+
+          btn.appendChild(keySpan);
+          btn.appendChild(labelSpan);
+          btn.appendChild(markSpan);
+          btn.addEventListener('click', onChoiceClick);
+          choicesEl.appendChild(btn);
+        }
+
+        resetAndStartTimer();
+      }
+
+      function onChoiceClick(ev) {
+        var idx = parseInt(ev.currentTarget.getAttribute('data-choice-idx'), 10);
+        if (!Number.isNaN(idx)) submitAnswer(idx);
+      }
+
+      function submitAnswer(chosenIdx) {
+        if (answeredCurrent || !currentPrepared || session.length === 0) return;
+        if (chosenIdx < 0 || chosenIdx >= currentPrepared.choices.length) return;
+
+        answeredCurrent = true;
+        pauseTimer();
+        var elapsedMs = getElapsedMs();
+        updateTimerDisplay();
+
+        var entry = session[sessionIndex];
+        var q = entry.question;
+        var isCorrect = chosenIdx === currentPrepared.answerIndex;
+        var now = Date.now();
+
+        var srsResult = Engine.computeNextSrs(
+          state.progress[q.id],
+          isCorrect,
+          elapsedMs,
+          state.settings.speedThresholdMs,
+          now
+        );
+        state.progress[q.id] = srsResult.record;
+        saveState();
+
+        sessionResults.push({
+          questionId: q.id,
+          category: q.category,
+          chapter: q.chapter,
+          text: q.text,
+          target: q.target,
+          targetIndex: q.targetIndex,
+          question: q.question,
+          reason: q.reason,
+          source: q.source,
+          chosenLabel: currentPrepared.choices[chosenIdx],
+          correctLabel: currentPrepared.choices[currentPrepared.answerIndex],
+          isCorrect: isCorrect,
+          outcome: srsResult.outcome,
+          elapsedMs: elapsedMs,
+          intervalDays: srsResult.record.intervalDays
+        });
+
+        var choiceBtns = document.querySelectorAll('#choices-list .choice-btn');
+        for (var i = 0; i < choiceBtns.length; i++) {
+          var btn = choiceBtns[i];
+          btn.disabled = true;
+          var mark = btn.querySelector('.choice-mark');
+          if (i === currentPrepared.answerIndex) {
+            btn.classList.add('is-correct');
+            mark.appendChild(createSvgIcon('circle'));
+            mark.appendChild(document.createTextNode(' 正解'));
+          } else if (i === chosenIdx && !isCorrect) {
+            btn.classList.add('is-wrong');
+            mark.appendChild(createSvgIcon('cross'));
+            mark.appendChild(document.createTextNode(' 選択'));
+          } else {
+            btn.classList.add('is-dimmed');
+          }
+        }
+
+        var feedbackBox = document.getElementById('feedback-box');
+        var verdictEl = document.getElementById('feedback-verdict');
+        while (verdictEl.firstChild) verdictEl.removeChild(verdictEl.firstChild);
+
+        if (srsResult.outcome === 'fast_correct') {
+          feedbackBox.className = 'feedback-box outcome-fast';
+          verdictEl.appendChild(createSvgIcon('circle'));
+          verdictEl.appendChild(document.createTextNode('正解'));
+        } else if (srsResult.outcome === 'slow_correct') {
+          feedbackBox.className = 'feedback-box outcome-slow';
+          verdictEl.appendChild(createSvgIcon('clock'));
+          verdictEl.appendChild(document.createTextNode('正解（速度超過）'));
+        } else {
+          feedbackBox.className = 'feedback-box outcome-wrong';
+          verdictEl.appendChild(createSvgIcon('cross'));
+          verdictEl.appendChild(document.createTextNode('不正解'));
+        }
+
+        document.getElementById('feedback-timing').textContent =
+          formatSec(elapsedMs) + ' · 次回：' + Engine.formatInterval(srsResult.record.intervalDays);
+        document.getElementById('feedback-reason').textContent = q.reason;
+
+        var nextBtn = document.getElementById('next-question-btn');
+        nextBtn.textContent = sessionIndex + 1 >= session.length ? '結果を見る' : '次の問題へ';
+        feedbackBox.style.display = 'flex';
+
+        var pctAfter = Math.round(((sessionIndex + 1) / session.length) * 100);
+        document.getElementById('drill-progress-fill').style.width = pctAfter + '%';
+      }
+
+      function advanceSession() {
+        if (!answeredCurrent) return;
+        if (sessionIndex + 1 >= session.length) {
+          finishSession();
+        } else {
+          sessionIndex += 1;
+          renderCurrentQuestion();
+        }
+      }
+
+      document.getElementById('next-question-btn').addEventListener('click', advanceSession);
+
+      function finishSession() {
+        pauseTimer();
+        var total = sessionResults.length;
+        var correct = 0;
+        var fastCorrect = 0;
+        var totalCappedMs = 0;
+        var totalRawMs = 0;
+        var byCategory = {};
+
+        for (var i = 0; i < sessionResults.length; i++) {
+          var r = sessionResults[i];
+          var capped = Math.min(r.elapsedMs, Engine.STAT_TIME_CAP_MS);
+          totalCappedMs += capped;
+          totalRawMs += r.elapsedMs;
+          if (r.isCorrect) correct += 1;
+          if (r.outcome === 'fast_correct') fastCorrect += 1;
+          if (!byCategory[r.category]) {
+            byCategory[r.category] = { total: 0, correct: 0, totalMs: 0 };
+          }
+          byCategory[r.category].total += 1;
+          if (r.isCorrect) byCategory[r.category].correct += 1;
+          byCategory[r.category].totalMs += capped;
+        }
+
+        var avgMs = total > 0 ? totalCappedMs / total : 0;
+        if (!sessionIsRetryOnly && total > 0) {
+          state.history.push({
+            ts: Date.now(),
+            total: total,
+            correct: correct,
+            fastCorrect: fastCorrect,
+            avgMs: Math.round(avgMs),
+            durationMs: Math.round(totalRawMs),
+            byCategory: byCategory
+          });
+          if (state.history.length > Engine.MAX_HISTORY) {
+            state.history = state.history.slice(state.history.length - Engine.MAX_HISTORY);
+          }
+          saveState();
+        }
+
+        renderResultView(total, correct, fastCorrect, avgMs, totalRawMs, byCategory);
+        switchView('result');
+      }
+
+      function renderResultView(total, correct, fastCorrect, avgMs, totalRawMs, byCategory) {
+        var accPct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        document.getElementById('result-heading').textContent =
+          sessionIsRetryOnly ? '誤答復習の結果' : 'セッション結果';
+        document.getElementById('res-accuracy').textContent = accPct + '%';
+        document.getElementById('res-accuracy-sub').textContent =
+          correct + ' / ' + total + '問（速答 ' + fastCorrect + '問）';
+        document.getElementById('res-avg-time').textContent = formatSec(avgMs);
+        var thSec = (state.settings.speedThresholdMs / 1000).toFixed(1);
+        document.getElementById('res-avg-sub').textContent =
+          '閾値 ' + thSec + '秒（' + (avgMs <= state.settings.speedThresholdMs ? '基準内' : '超過') + '）';
+        document.getElementById('res-duration').textContent = formatDuration(totalRawMs);
+
+        var tbody = document.getElementById('res-category-tbody');
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        var cats = Object.keys(byCategory);
+        for (var i = 0; i < cats.length; i++) {
+          var c = cats[i];
+          var b = byCategory[c];
+          var tr = document.createElement('tr');
+          var tdCat = document.createElement('td');
+          tdCat.textContent = c;
+          var tdRatio = document.createElement('td');
+          tdRatio.className = 'right';
+          tdRatio.textContent = b.correct + ' / ' + b.total;
+          var tdAcc = document.createElement('td');
+          tdAcc.className = 'right';
+          tdAcc.textContent = Math.round((b.correct / b.total) * 100) + '%';
+          var tdTime = document.createElement('td');
+          tdTime.className = 'right';
+          tdTime.textContent = formatSec(b.totalMs / b.total);
+          tr.appendChild(tdCat);
+          tr.appendChild(tdRatio);
+          tr.appendChild(tdAcc);
+          tr.appendChild(tdTime);
+          tbody.appendChild(tr);
+        }
+
+        var wrongItems = sessionResults.filter(function (r) { return !r.isCorrect; });
+        var slowItems = sessionResults.filter(function (r) { return r.outcome === 'slow_correct'; });
+
+        document.getElementById('res-tab-wrong').textContent = '間違えた問題 (' + wrongItems.length + ')';
+        document.getElementById('res-tab-slow').textContent = '遅かった問題 (' + slowItems.length + ')';
+
+        var retryBtn = document.getElementById('retry-wrong-btn');
+        if (wrongItems.length > 0) {
+          retryBtn.style.display = 'inline-flex';
+          retryBtn.textContent = '間違えた' + wrongItems.length + '問を今すぐ復習';
+        } else {
+          retryBtn.style.display = 'none';
+        }
+
+        document.getElementById('start-next-session-btn').textContent =
+          '次のセッションを開始（' + state.settings.sessionSize + '問）';
+
+        resultReviewTab = wrongItems.length > 0 ? 'wrong' : (slowItems.length > 0 ? 'slow' : 'wrong');
+        renderResultAccordion();
+      }
+
+      function renderResultAccordion() {
+        var wrongTab = document.getElementById('res-tab-wrong');
+        var slowTab = document.getElementById('res-tab-slow');
+        wrongTab.classList.toggle('active', resultReviewTab === 'wrong');
+        slowTab.classList.toggle('active', resultReviewTab === 'slow');
+
+        var list = resultReviewTab === 'wrong'
+          ? sessionResults.filter(function (r) { return !r.isCorrect; })
+          : sessionResults.filter(function (r) { return r.outcome === 'slow_correct'; });
+
+        var emptyEl = document.getElementById('res-review-empty');
+        var listEl = document.getElementById('res-review-list');
+        while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+
+        if (list.length === 0) {
+          emptyEl.textContent = resultReviewTab === 'wrong'
+            ? '間違えた問題はありません。'
+            : '速度閾値を超過した正解はありません。';
+          return;
+        }
+        emptyEl.textContent = '';
+
+        for (var i = 0; i < list.length; i++) {
+          (function (item) {
+            var wrap = document.createElement('div');
+            wrap.className = 'accordion-item';
+
+            var trig = document.createElement('button');
+            trig.type = 'button';
+            trig.className = 'accordion-trigger';
+
+            var main = document.createElement('div');
+            main.className = 'accordion-head-main';
+
+            var meta = document.createElement('div');
+            meta.className = 'accordion-meta';
+            meta.textContent = item.category + ' · ' + formatSec(item.elapsedMs);
+
+            var title = document.createElement('div');
+            title.className = 'accordion-title';
+            title.textContent = item.text;
+
+            main.appendChild(meta);
+            main.appendChild(title);
+
+            var toggleTxt = document.createElement('span');
+            toggleTxt.className = 'muted';
+            toggleTxt.style.fontSize = '12px';
+            toggleTxt.style.flexShrink = '0';
+            toggleTxt.textContent = '詳細';
+
+            trig.appendChild(main);
+            trig.appendChild(toggleTxt);
+            trig.addEventListener('click', function () {
+              var opened = wrap.classList.toggle('open');
+              toggleTxt.textContent = opened ? '閉じる' : '詳細';
+            });
+
+            var body = document.createElement('div');
+            body.className = 'accordion-body';
+
+            var sentence = document.createElement('p');
+            sentence.className = 'review-sentence';
+            renderHighlightedText(sentence, item.text, item.target, item.targetIndex);
+
+            var kv = document.createElement('div');
+            kv.className = 'review-kv';
+            var ansYou = document.createElement('span');
+            ansYou.textContent = 'あなたの回答：' + item.chosenLabel;
+            var ansRight = document.createElement('span');
+            ansRight.style.fontWeight = '700';
+            ansRight.textContent = '正解：' + item.correctLabel;
+            kv.appendChild(ansYou);
+            kv.appendChild(ansRight);
+
+            var reason = document.createElement('div');
+            reason.style.fontSize = '13px';
+            reason.textContent = item.reason;
+
+            var actions = document.createElement('div');
+            actions.className = 'review-actions';
+
+            var isAlreadyExcluded = state.excludedIds.indexOf(item.questionId) !== -1;
+            var exBtn = document.createElement('button');
+            exBtn.type = 'button';
+            exBtn.className = 'btn btn-sm';
+            var confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'btn btn-sm btn-danger-outline';
+            confirmBtn.style.display = 'none';
+            confirmBtn.textContent = '除外する';
+            var cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-sm';
+            cancelBtn.style.display = 'none';
+            cancelBtn.textContent = '取消';
+
+            if (isAlreadyExcluded) {
+              exBtn.textContent = '除外済み';
+              exBtn.disabled = true;
+            } else {
+              exBtn.textContent = '検収：除外';
+              exBtn.addEventListener('click', function () {
+                exBtn.style.display = 'none';
+                confirmBtn.style.display = 'inline-flex';
+                cancelBtn.style.display = 'inline-flex';
+              });
+              cancelBtn.addEventListener('click', function () {
+                exBtn.style.display = 'inline-flex';
+                confirmBtn.style.display = 'none';
+                cancelBtn.style.display = 'none';
+              });
+              confirmBtn.addEventListener('click', function () {
+                if (state.excludedIds.indexOf(item.questionId) === -1) {
+                  state.excludedIds.push(item.questionId);
+                  saveState();
+                }
+                confirmBtn.style.display = 'none';
+                cancelBtn.style.display = 'none';
+                exBtn.style.display = 'inline-flex';
+                exBtn.textContent = '除外済み';
+                exBtn.disabled = true;
+              });
+            }
+
+            actions.appendChild(exBtn);
+            actions.appendChild(confirmBtn);
+            actions.appendChild(cancelBtn);
+
+            body.appendChild(sentence);
+            body.appendChild(kv);
+            body.appendChild(reason);
+            body.appendChild(actions);
+
+            wrap.appendChild(trig);
+            wrap.appendChild(body);
+            listEl.appendChild(wrap);
+          })(list[i]);
+        }
+      }
+
+      document.getElementById('res-tab-wrong').addEventListener('click', function () {
+        resultReviewTab = 'wrong';
+        renderResultAccordion();
+      });
+      document.getElementById('res-tab-slow').addEventListener('click', function () {
+        resultReviewTab = 'slow';
+        renderResultAccordion();
+      });
+
+      document.getElementById('retry-wrong-btn').addEventListener('click', function () {
+        var wrongIds = sessionResults.filter(function (r) { return !r.isCorrect; }).map(function (r) { return r.questionId; });
+        var items = [];
+        for (var i = 0; i < wrongIds.length; i++) {
+          var q = QUESTION_MAP[wrongIds[i]];
+          if (q && state.excludedIds.indexOf(q.id) === -1) {
+            items.push({ question: q, kind: 'retry' });
+          }
+        }
+        startNewSession(items, true);
+        switchView('drill');
+      });
+
+      document.getElementById('start-next-session-btn').addEventListener('click', function () {
+        startNewSession(null, false);
+        switchView('drill');
+      });
+
+      // Stats View
+      function renderStats() {
+        var stats = Engine.computeStats(QUESTIONS, state, Date.now(), ALL_CATEGORIES);
+        document.getElementById('stats-overall-progress').textContent =
+          '既習 ' + stats.learnedCount + ' / ' + stats.totalActive + '問 · 除外 ' + stats.excludedCount + '問';
+        document.getElementById('due-today').textContent = String(stats.dueToday);
+        document.getElementById('due-tomorrow').textContent = String(stats.dueTomorrow);
+        document.getElementById('due-week').textContent = String(stats.dueWeek);
+
+        var tbody = document.getElementById('stats-category-tbody');
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+
+        for (var i = 0; i < stats.categoryRows.length; i++) {
+          var row = stats.categoryRows[i];
+          var tr = document.createElement('tr');
+
+          var tdCat = document.createElement('td');
+          tdCat.textContent = row.category;
+
+          var tdLearned = document.createElement('td');
+          tdLearned.className = 'right';
+          tdLearned.textContent = row.learnedQuestions + '/' + row.totalQuestions;
+
+          var tdAcc = document.createElement('td');
+          tdAcc.className = 'right';
+          tdAcc.textContent = row.accuracy === null ? '-' : Math.round(row.accuracy * 100) + '%';
+
+          var tdFast = document.createElement('td');
+          tdFast.className = 'right';
+          tdFast.textContent = row.fastRate === null ? '-' : Math.round(row.fastRate * 100) + '%';
+
+          var tdAvg = document.createElement('td');
+          tdAvg.className = 'right';
+          tdAvg.textContent = row.avgMs === null ? '-' : formatSec(row.avgMs);
+
+          var tdStatus = document.createElement('td');
+          var badge = document.createElement('span');
+          badge.className = 'status-tag';
+          if (row.status === 'mastered') {
+            badge.classList.add('good');
+            badge.textContent = '○ 定着';
+          } else if (row.status === 'weak') {
+            badge.classList.add('weak');
+            badge.textContent = '△ 強化中';
+          } else if (row.status === 'progress') {
+            badge.textContent = '学習中';
+          } else {
+            badge.textContent = '未着手';
+          }
+          tdStatus.appendChild(badge);
+
+          tr.appendChild(tdCat);
+          tr.appendChild(tdLearned);
+          tr.appendChild(tdAcc);
+          tr.appendChild(tdFast);
+          tr.appendChild(tdAvg);
+          tr.appendChild(tdStatus);
+          tbody.appendChild(tr);
+        }
+
+        var sel = document.getElementById('stats-chart-category');
+        var prevVal = sel.value || '__ALL__';
+        while (sel.firstChild) sel.removeChild(sel.firstChild);
+        var optAll = document.createElement('option');
+        optAll.value = '__ALL__';
+        optAll.textContent = '全カテゴリ';
+        sel.appendChild(optAll);
+        for (var j = 0; j < ALL_CATEGORIES.length; j++) {
+          var opt = document.createElement('option');
+          opt.value = ALL_CATEGORIES[j];
+          opt.textContent = ALL_CATEGORIES[j];
+          sel.appendChild(opt);
+        }
+        sel.value = prevVal;
+        renderCharts();
+      }
+
+      document.getElementById('stats-chart-category').addEventListener('change', renderCharts);
+
+      function cssVar(name, fallback) {
+        var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v || fallback;
+      }
+
+      function drawLineChart(svgEl, points, options) {
+        var ns = 'http://www.w3.org/2000/svg';
+        while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+
+        var W = 640;
+        var H = 160;
+        var padL = 44;
+        var padR = 16;
+        var padT = 16;
+        var padB = 26;
+        var innerW = W - padL - padR;
+        var innerH = H - padT - padB;
+
+        var gridColor = cssVar('--border', '#DFDDD6');
+        var mutedColor = cssVar('--text-muted', '#52525B');
+        var lineColor = options.color;
+
+        var yTicks = options.yTicks;
+        for (var t = 0; t < yTicks.length; t++) {
+          var val = yTicks[t];
+          var y = padT + innerH - ((val - options.minY) / (options.maxY - options.minY)) * innerH;
+          var line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', String(padL));
+          line.setAttribute('x2', String(W - padR));
+          line.setAttribute('y1', y.toFixed(1));
+          line.setAttribute('y2', y.toFixed(1));
+          line.setAttribute('stroke', gridColor);
+          line.setAttribute('stroke-width', '1');
+          svgEl.appendChild(line);
+
+          var label = document.createElementNS(ns, 'text');
+          label.setAttribute('x', String(padL - 6));
+          label.setAttribute('y', (y + 4).toFixed(1));
+          label.setAttribute('text-anchor', 'end');
+          label.setAttribute('font-size', '11');
+          label.setAttribute('fill', mutedColor);
+          label.textContent = options.formatY(val);
+          svgEl.appendChild(label);
+        }
+
+        if (options.thresholdY !== undefined && options.thresholdY >= options.minY && options.thresholdY <= options.maxY) {
+          var ty = padT + innerH - ((options.thresholdY - options.minY) / (options.maxY - options.minY)) * innerH;
+          var thLine = document.createElementNS(ns, 'line');
+          thLine.setAttribute('x1', String(padL));
+          thLine.setAttribute('x2', String(W - padR));
+          thLine.setAttribute('y1', ty.toFixed(1));
+          thLine.setAttribute('y2', ty.toFixed(1));
+          thLine.setAttribute('stroke', cssVar('--ng', '#B45309'));
+          thLine.setAttribute('stroke-width', '1.5');
+          thLine.setAttribute('stroke-dasharray', '5 4');
+          svgEl.appendChild(thLine);
+        }
+
+        if (points.length === 0) return;
+
+        var coords = points.map(function (pt, idx) {
+          var x = points.length === 1
+            ? padL + innerW / 2
+            : padL + (idx / (points.length - 1)) * innerW;
+          var clamped = Math.max(options.minY, Math.min(options.maxY, pt.y));
+          var y = padT + innerH - ((clamped - options.minY) / (options.maxY - options.minY)) * innerH;
+          return { x: x, y: y, label: pt.label };
+        });
+
+        if (coords.length >= 2) {
+          var d = coords.map(function (c, i) {
+            return (i === 0 ? 'M ' : 'L ') + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+          }).join(' ');
+          var path = document.createElementNS(ns, 'path');
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', lineColor);
+          path.setAttribute('stroke-width', '2.2');
+          path.setAttribute('stroke-linejoin', 'round');
+          path.setAttribute('stroke-linecap', 'round');
+          svgEl.appendChild(path);
+        }
+
+        for (var p = 0; p < coords.length; p++) {
+          var dot = document.createElementNS(ns, 'circle');
+          dot.setAttribute('cx', coords[p].x.toFixed(1));
+          dot.setAttribute('cy', coords[p].y.toFixed(1));
+          dot.setAttribute('r', '3.5');
+          dot.setAttribute('fill', lineColor);
+          svgEl.appendChild(dot);
+
+          if (p === 0 || p === coords.length - 1 || (coords.length > 6 && p === Math.floor(coords.length / 2))) {
+            var xt = document.createElementNS(ns, 'text');
+            xt.setAttribute('x', coords[p].x.toFixed(1));
+            xt.setAttribute('y', String(H - 6));
+            xt.setAttribute('text-anchor', 'middle');
+            xt.setAttribute('font-size', '10');
+            xt.setAttribute('fill', mutedColor);
+            xt.textContent = coords[p].label;
+            svgEl.appendChild(xt);
+          }
+        }
+      }
+
+      function renderCharts() {
+        var sel = document.getElementById('stats-chart-category').value || '__ALL__';
+        var series = [];
+        for (var i = 0; i < state.history.length; i++) {
+          var h = state.history[i];
+          var d = new Date(h.ts);
+          var lbl = (d.getMonth() + 1) + '/' + d.getDate();
+          if (sel === '__ALL__') {
+            series.push({
+              label: lbl,
+              acc: (h.correct / h.total) * 100,
+              sec: h.avgMs / 1000
+            });
+          } else if (h.byCategory && h.byCategory[sel]) {
+            var b = h.byCategory[sel];
+            series.push({
+              label: lbl,
+              acc: (b.correct / b.total) * 100,
+              sec: (b.totalMs / b.total) / 1000
+            });
+          }
+        }
+
+        if (series.length > 20) series = series.slice(series.length - 20);
+
+        var emptyEl = document.getElementById('stats-chart-empty');
+        var areaEl = document.getElementById('stats-chart-area');
+
+        if (series.length === 0) {
+          emptyEl.style.display = 'block';
+          areaEl.style.display = 'none';
+          emptyEl.textContent = sel === '__ALL__'
+            ? 'まだ完了したセッションがありません。ドリルを1回完了すると推移グラフが表示されます。'
+            : '「' + sel + '」の履歴がまだありません。';
+          return;
+        }
+
+        emptyEl.style.display = 'none';
+        areaEl.style.display = 'block';
+
+        var latest = series[series.length - 1];
+        var thSec = state.settings.speedThresholdMs / 1000;
+        document.getElementById('chart-acc-latest').textContent = '直近 ' + Math.round(latest.acc) + '%';
+        document.getElementById('chart-time-latest').textContent =
+          '直近 ' + latest.sec.toFixed(1) + '秒（閾値 ' + thSec.toFixed(1) + '秒）';
+
+        drawLineChart(
+          document.getElementById('chart-acc-svg'),
+          series.map(function (s) { return { label: s.label, y: s.acc }; }),
+          {
+            minY: 0,
+            maxY: 100,
+            yTicks: [0, 25, 50, 75, 100],
+            formatY: function (v) { return v + '%'; },
+            color: cssVar('--ok', '#1E3A5F')
+          }
+        );
+
+        var maxDataSec = thSec + 2;
+        for (var j = 0; j < series.length; j++) {
+          if (series[j].sec > maxDataSec) maxDataSec = series[j].sec;
+        }
+        var maxY = Math.max(6, Math.ceil(maxDataSec / 2) * 2);
+        var midY = maxY / 2;
+
+        drawLineChart(
+          document.getElementById('chart-time-svg'),
+          series.map(function (s) { return { label: s.label, y: s.sec }; }),
+          {
+            minY: 0,
+            maxY: maxY,
+            yTicks: [0, midY, maxY],
+            formatY: function (v) { return v + '秒'; },
+            thresholdY: thSec,
+            color: cssVar('--accent', '#1E3A5F')
+          }
+        );
+      }
+
+      // Settings View
+      function showSettingsNotice(message, kind) {
+        var el = document.getElementById('settings-notice');
+        el.className = 'notice ' + (kind || '');
+        el.textContent = message;
+        el.style.display = 'flex';
+      }
+
+      function markSettingsDirty() {
+        settingsDirty = true;
+        document.getElementById('settings-restart-bar').style.display = 'flex';
+      }
+
+      function updateActivePoolSummary() {
+        var pool = Engine.getFilteredPool(QUESTIONS, state);
+        document.getElementById('active-pool-summary').textContent =
+          '現在の出題対象：' + pool.length + '問（全 ' + QUESTIONS.length + '問中）';
+      }
+
+      function renderSettings() {
+        document.getElementById('input-session-size').value = String(state.settings.sessionSize);
+        var sizeBtns = document.querySelectorAll('[data-size-preset]');
+        for (var i = 0; i < sizeBtns.length; i++) {
+          var v = parseInt(sizeBtns[i].getAttribute('data-size-preset'), 10);
+          sizeBtns[i].classList.toggle('active', v === state.settings.sessionSize);
+        }
+
+        var speedSec = state.settings.speedThresholdMs / 1000;
+        document.getElementById('input-speed-sec').value = String(speedSec);
+        var speedBtns = document.querySelectorAll('[data-speed-preset]');
+        for (var j = 0; j < speedBtns.length; j++) {
+          var sv = parseFloat(speedBtns[j].getAttribute('data-speed-preset'));
+          speedBtns[j].classList.toggle('active', Math.abs(sv - speedSec) < 0.01);
+        }
+
+        document.getElementById('toggle-fix-katsuyo').checked = Boolean(state.settings.fixKatsuyoOrder);
+
+        // Categories
+        var catCounts = {};
+        for (var q = 0; q < QUESTIONS.length; q++) {
+          var item = QUESTIONS[q];
+          if (state.excludedIds.indexOf(item.id) !== -1) continue;
+          catCounts[item.category] = (catCounts[item.category] || 0) + 1;
+        }
+        var catGrid = document.getElementById('category-checks');
+        while (catGrid.firstChild) catGrid.removeChild(catGrid.firstChild);
+        ALL_CATEGORIES.forEach(function (cat) {
+          var lbl = document.createElement('label');
+          lbl.className = 'check-item';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = state.settings.enabledCategories.indexOf(cat) !== -1;
+          cb.addEventListener('change', function () {
+            var next = state.settings.enabledCategories.slice();
+            var idx = next.indexOf(cat);
+            if (cb.checked && idx === -1) next.push(cat);
+            if (!cb.checked && idx !== -1) next.splice(idx, 1);
+            if (next.length === 0) {
+              cb.checked = true;
+              showSettingsNotice('最低1つのカテゴリを有効にする必要があります。', 'warn');
+              return;
+            }
+            var prev = state.settings.enabledCategories;
+            state.settings.enabledCategories = next;
+            if (Engine.getFilteredPool(QUESTIONS, state).length === 0) {
+              state.settings.enabledCategories = prev;
+              cb.checked = true;
+              showSettingsNotice('出題対象が0問になるため変更できません。', 'warn');
+              return;
+            }
+            saveState();
+            markSettingsDirty();
+            updateActivePoolSummary();
+          });
+          var nameSpan = document.createElement('span');
+          nameSpan.textContent = cat;
+          var countSpan = document.createElement('span');
+          countSpan.className = 'check-count';
+          countSpan.textContent = (catCounts[cat] || 0) + '問';
+          lbl.appendChild(cb);
+          lbl.appendChild(nameSpan);
+          lbl.appendChild(countSpan);
+          catGrid.appendChild(lbl);
+        });
+
+        // Chapters
+        var chWrap = document.getElementById('chapter-chips');
+        while (chWrap.firstChild) chWrap.removeChild(chWrap.firstChild);
+        ALL_CHAPTERS.forEach(function (ch) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          var active = state.settings.enabledChapters.indexOf(ch) !== -1;
+          btn.classList.toggle('active', active);
+          btn.textContent = ch;
+          btn.addEventListener('click', function () {
+            var next = state.settings.enabledChapters.slice();
+            var idx = next.indexOf(ch);
+            if (idx === -1) next.push(ch);
+            else next.splice(idx, 1);
+            if (next.length === 0) {
+              showSettingsNotice('最低1つの章・範囲を有効にする必要があります。', 'warn');
+              return;
+            }
+            var prev = state.settings.enabledChapters;
+            state.settings.enabledChapters = next;
+            if (Engine.getFilteredPool(QUESTIONS, state).length === 0) {
+              state.settings.enabledChapters = prev;
+              showSettingsNotice('この選択では出題対象が0問になるため変更できません。', 'warn');
+              return;
+            }
+            btn.classList.toggle('active');
+            saveState();
+            markSettingsDirty();
+            updateActivePoolSummary();
+          });
+          chWrap.appendChild(btn);
+        });
+
+        updateActivePoolSummary();
+
+        // Excluded items
+        var exListEl = document.getElementById('excluded-list');
+        var exEmptyEl = document.getElementById('excluded-empty');
+        var restoreAllBtn = document.getElementById('restore-all-excluded-btn');
+        while (exListEl.firstChild) exListEl.removeChild(exListEl.firstChild);
+
+        if (state.excludedIds.length === 0) {
+          exEmptyEl.style.display = 'block';
+          restoreAllBtn.style.display = 'none';
+        } else {
+          exEmptyEl.style.display = 'none';
+          restoreAllBtn.style.display = 'inline-flex';
+          state.excludedIds.forEach(function (id) {
+            var qItem = QUESTION_MAP[id];
+            var row = document.createElement('div');
+            row.className = 'excluded-row';
+            var span = document.createElement('span');
+            span.textContent = qItem ? (qItem.category + '：' + qItem.text.slice(0, 26)) : id;
+            var rBtn = document.createElement('button');
+            rBtn.type = 'button';
+            rBtn.className = 'btn btn-sm';
+            rBtn.textContent = '復元';
+            rBtn.addEventListener('click', function () {
+              state.excludedIds = state.excludedIds.filter(function (x) { return x !== id; });
+              saveState();
+              markSettingsDirty();
+              renderSettings();
+            });
+            row.appendChild(span);
+            row.appendChild(rBtn);
+            exListEl.appendChild(row);
+          });
+        }
+
+        document.getElementById('settings-restart-bar').style.display = settingsDirty ? 'flex' : 'none';
+        resetConfirmUi(false);
+      }
+
+      function applySessionSize(val) {
+        var n = parseInt(val, 10);
+        if (Number.isNaN(n)) return;
+        state.settings.sessionSize = Math.max(5, Math.min(50, n));
+        saveState();
+        markSettingsDirty();
+        renderSettings();
+      }
+
+      var sizePresetBtns = document.querySelectorAll('[data-size-preset]');
+      for (var sp = 0; sp < sizePresetBtns.length; sp++) {
+        sizePresetBtns[sp].addEventListener('click', function (ev) {
+          applySessionSize(ev.currentTarget.getAttribute('data-size-preset'));
+        });
+      }
+      document.getElementById('input-session-size').addEventListener('change', function (ev) {
+        applySessionSize(ev.target.value);
+      });
+
+      function applySpeedSec(val) {
+        var sec = parseFloat(val);
+        if (Number.isNaN(sec)) return;
+        var clamped = Math.max(1, Math.min(30, Math.round(sec * 2) / 2));
+        state.settings.speedThresholdMs = Math.round(clamped * 1000);
+        saveState();
+        renderSettings();
+      }
+
+      var speedPresetBtns = document.querySelectorAll('[data-speed-preset]');
+      for (var spp = 0; spp < speedPresetBtns.length; spp++) {
+        speedPresetBtns[spp].addEventListener('click', function (ev) {
+          applySpeedSec(ev.currentTarget.getAttribute('data-speed-preset'));
+        });
+      }
+      document.getElementById('input-speed-sec').addEventListener('change', function (ev) {
+        applySpeedSec(ev.target.value);
+      });
+
+      document.getElementById('toggle-fix-katsuyo').addEventListener('change', function (ev) {
+        state.settings.fixKatsuyoOrder = Boolean(ev.target.checked);
+        saveState();
+      });
+
+      document.getElementById('cat-select-all').addEventListener('click', function () {
+        state.settings.enabledCategories = ALL_CATEGORIES.slice();
+        saveState();
+        markSettingsDirty();
+        renderSettings();
+      });
+
+      document.getElementById('cat-clear-all').addEventListener('click', function () {
+        state.settings.enabledCategories = [ALL_CATEGORIES[0]];
+        saveState();
+        markSettingsDirty();
+        renderSettings();
+        showSettingsNotice('最低1カテゴリを残しました（先頭のみ有効）。', 'ok');
+      });
+
+      document.getElementById('chapter-select-all').addEventListener('click', function () {
+        state.settings.enabledChapters = ALL_CHAPTERS.slice();
+        saveState();
+        markSettingsDirty();
+        renderSettings();
+      });
+
+      document.getElementById('chapter-clear-all').addEventListener('click', function () {
+        var first = ALL_CHAPTERS.find(function (ch) {
+          return QUESTIONS.some(function (q) {
+            return q.chapter === ch && state.settings.enabledCategories.indexOf(q.category) !== -1 && state.excludedIds.indexOf(q.id) === -1;
+          });
+        }) || ALL_CHAPTERS[0];
+        state.settings.enabledChapters = [first];
+        saveState();
+        markSettingsDirty();
+        renderSettings();
+        showSettingsNotice('出題対象が残るよう1つの章を残しました。', 'ok');
+      });
+
+      document.getElementById('apply-restart-btn').addEventListener('click', function () {
+        startNewSession(null, false);
+        switchView('drill');
+      });
+
+      document.getElementById('restore-all-excluded-btn').addEventListener('click', function () {
+        state.excludedIds = [];
+        saveState();
+        markSettingsDirty();
+        renderSettings();
+        showSettingsNotice('除外していた問題をすべて復元しました。', 'ok');
+      });
+
+      // Export / Import / Reset
+      document.getElementById('export-btn').addEventListener('click', function () {
+        var d = new Date();
+        var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+        var stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'kobun-drill-backup-' + stamp + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showSettingsNotice('バックアップJSONを書き出しました。', 'ok');
+      });
+
+      var importFileInput = document.getElementById('import-file');
+      document.getElementById('import-btn').addEventListener('click', function () {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', function () {
+        var file = importFileInput.files && importFileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var res = Engine.validateImportedState(String(reader.result || ''), VALID_IDS, ALL_CATEGORIES, ALL_CHAPTERS);
+          if (!res.ok) {
+            showSettingsNotice('インポート失敗：' + res.error, 'warn');
+            return;
+          }
+          state = res.state;
+          saveState();
+          startNewSession(null, false);
+          renderSettings();
+          showSettingsNotice(
+            '読み込み完了（進捗 ' + res.summary.progressCount + '件・履歴 ' + res.summary.historyCount + '件・除外 ' + res.summary.excludedCount + '件）',
+            'ok'
+          );
+        };
+        reader.onerror = function () {
+          showSettingsNotice('ファイルの読み込みに失敗しました。', 'warn');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      function resetConfirmUi(showConfirm) {
+        pendingResetConfirm = showConfirm;
+        document.getElementById('reset-progress-btn').style.display = showConfirm ? 'none' : 'inline-flex';
+        document.getElementById('reset-confirm-btn').style.display = showConfirm ? 'inline-flex' : 'none';
+        document.getElementById('reset-cancel-btn').style.display = showConfirm ? 'inline-flex' : 'none';
+      }
+
+      document.getElementById('reset-progress-btn').addEventListener('click', function () {
+        resetConfirmUi(true);
+      });
+      document.getElementById('reset-cancel-btn').addEventListener('click', function () {
+        resetConfirmUi(false);
+      });
+      document.getElementById('reset-confirm-btn').addEventListener('click', function () {
+        if (!pendingResetConfirm) return;
+        var keptSettings = state.settings;
+        state = Engine.createEmptyState(ALL_CATEGORIES, ALL_CHAPTERS);
+        state.settings = keptSettings;
+        saveState();
+        startNewSession(null, false);
+        renderSettings();
+        showSettingsNotice('進捗・履歴・除外リストを初期化しました。', 'ok');
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', function (ev) {
+        if (currentView !== 'drill' || session.length === 0) return;
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+
+        if (!answeredCurrent && /^[1-6]$/.test(ev.key)) {
+          var idx = parseInt(ev.key, 10) - 1;
+          if (currentPrepared && idx < currentPrepared.choices.length) {
+            ev.preventDefault();
+            submitAnswer(idx);
+          }
+          return;
+        }
+
+        if (answeredCurrent && (ev.key === 'Enter' || ev.key === ' ')) {
+          ev.preventDefault();
+          advanceSession();
+        }
+      });
+
+      // Boot directly into 1st question (0 taps to start)
+      startNewSession(null, false);
+    })();
+  </script>
+</body>
+</html>
