@@ -1,6 +1,6 @@
 # 古文基礎ドリルアプリ 仕様書
 
-> 単一 HTML ファイル完結・外部通信ゼロ・維持費 0 円のブラウザ型古文基礎（文法・単語・敬語・識別）高速反復ドリル。
+> 0ビルド標準 ES Modules・レイヤー分離 CSS・外部 JSON データ配信・維持費 0 円の古文基礎（文法・単語・敬語・識別）高速反復ドリル。
 
 ---
 
@@ -10,18 +10,25 @@
 - **背景**:
   - 主教材は『八澤のたった6時間で古典文法』（Ch1〜Ch9）と『古文単語330』（Ankiで1対1暗記済みのため、本アプリは短文脈付き問題で住み分け）。
   - 2027年1月16日・17日の共通テスト同日体験受験を中間マイルストーンとする。
-- **公開境界**: **完全静的サイト（GitHub Pages 一般公開・端末内保存のみ）**。アプリ実行時のサーバー通信・ログイン・同期・外部CDNは一切なし。ローカルの単一 HTML ファイル単体でもそのまま動作する。
+- **公開境界**: **完全静的サイト（GitHub Pages 一般公開・端末内保存のみ）**。アプリ実行時の外部API通信・ログイン・同期・外部CDNは一切なし。
 - **公開URL**: `https://4rk0319.github.io/kobun-drill/`（リポジトリ: `4rk0319/kobun-drill`、`main` ブランチ `/` ルート配信・`.nojekyll` 配置）
-- **配置**:
-  - `kobun-drill/SPEC.md`（本仕様書）
-  - `kobun-drill/README.md`（利用案内）
-  - `kobun-drill/.nojekyll`（GitHub Pages 静的配信固定）
-  - `kobun-drill/index.html`（HTML / CSS / JS / 問題JSON埋め込みの単一ファイル完結・0ビルドで動作）
-  - `kobun-drill/data/categories/*.json`（9カテゴリ別の問題編集ソース）
-  - `kobun-drill/data/questions.json`（`build.mjs` が結合・正規化したマスターJSON・全207問）
-  - `kobun-drill/scripts/validate.mjs` / `kobun-drill/scripts/build.mjs`（ゼロ依存Node検証・埋め込みビルド）
-  - `kobun-drill/tests/engine.test.mjs`（純粋ロジック単体テスト）
-- **Why**: iPad・PC・iPhone のブラウザから URL を開くだけで即起動でき（通信圏外での単一 HTML 運用も可能）、問題追加やUI改修を機能単位で安全に差し替えられる疎結合構造（編集ソース→ビルド埋め込み→単一HTML）を採るため。
+- **配置とモジュール構成（厳格DAG・循環依存ゼロ）**:
+  - `index.html`: HTMLマークアップ＋テーマFOUC防止用インライン `<script>` のみ
+  - `package.json`: ゼロ依存・`"type": "module"` 宣言と `build` / `validate` / `test` スクリプト定義
+  - `css/tokens.css`: CUDカラートークン（light/dark）・フォント・角丸変数（単一正本）
+  - `css/base.css`: リセット・骨格・ヘッダー・タブ・ボタン・カード・通知・共通テーブル
+  - `css/views.css`: ドリル・結果・統計（SVGチャート）・設定の各画面スタイル＋モバイル360px調整
+  - `js/engine.js`（Level 0）: 純粋ロジック層（DOM非依存・Node直接import可）
+  - `js/timer.js`（Level 0）: 回答時間計測タイマー（`visibilitychange`・別画面遷移時の自動停止）
+  - `js/dom.js`（Level 1 → `engine.js`）: 単色SVGアイコン・安全傍線描画・時間整形・CSS変数読取
+  - `js/storage.js`（Level 1 → `engine.js`）: `localStorage`永続化・テーマ・JSON入出力・`data/questions.json` の `fetch` ＋ SWRキャッシュ
+  - `js/views/drill-view.js`, `result-view.js`, `stats-view.js`, `settings-view.js`（Level 2・view間相互import禁止）
+  - `js/app.js`（Level 3）: エントリポイント（起動・状態統合・遷移・キーボード操作）
+  - `data/categories/*.json`: 9カテゴリ別の問題編集ソース（計207問）
+  - `data/questions.json`: `build.mjs` が結合・正規化した配信用マスターJSON
+  - `scripts/validate.mjs` / `scripts/build.mjs`: ゼロ依存Node検証（JSON・HTML・CSS・全JS構文・循環依存・相対import・絵文字・ダイアログ・外部URL）・結合ビルド
+  - `tests/engine.test.mjs`: `../js/engine.js` 直接import単体テスト
+- **Why**: 機能・画面・ロジック・スタイルの責務を厳格なDAGに分離し、問題データの編集やUI単位の差し替え（スクラップ＆ビルド）を安全・低コストに行えるようにするため。
 
 ---
 
@@ -179,6 +186,7 @@
 - **保存先**: 端末内 `localStorage`
   - 状態キー: `kobun_drill_state_v1`
   - テーマキー: `kobun_drill_theme_v1`
+  - 問題データキャッシュキー: `kobun_drill_questions_cache_v1`（`data/questions.json` の `fetch` 成功時に保存し、オフライン時はキャッシュからフォールバック読込）
 - **状態構造**:
   - `version`: `1`
   - `settings`: `{ sessionSize, speedThresholdMs, fixKatsuyoOrder, enabledCategories, enabledChapters }`
@@ -192,10 +200,10 @@
 
 ## 7. 完了検証基準（DoD）
 
-- `node scripts/build.mjs`: 9カテゴリ結合・`index.html` 安全埋め込み・全検証通過（終了コード `0`）
-- `node scripts/validate.mjs`: 全207問・スキーマ・重複・傍線位置・1行根拠・絵文字ゼロ・`index.html` 全 `<script>` 構文チェック・ネイティブダイアログゼロ・外部URLゼロ通過（終了コード `0`）
-- `node --test tests/engine.test.mjs`: SRS・速度閾値・弱点カテゴリ配分・選択肢シャッフル/固定・傍線分割・インポート検証 全PASS
-- 実ブラウザ検証: デスクトップ幅（`1280px`）およびモバイル幅（`360px`）でコンソールエラー0件・横スクロール0・キーボード操作・全画面遷移・テーマ切替を確認
+- `node scripts/build.mjs`（`npm run build`）: 9カテゴリ結合・`data/questions.json` 書き出し・全検証通過（終了コード `0`）
+- `node scripts/validate.mjs`（`npm run validate`）: 全207問データ検証＋HTML・CSS 3ファイル・JS 9ファイル（構文エラー0・相対import実在・view間相互importゼロ・循環依存0・絵文字0・ネイティブダイアログ0・外部URL0）通過（終了コード `0`）
+- `node --test tests/engine.test.mjs`（`npm test`）: SRS・速度閾値・弱点カテゴリ配分・選択肢シャッフル/固定・傍線分割・統計集計・インポート検証 全10テスト PASS
+- GitHub Pages 本番配信検証: `pages/builds/latest` で対象コミットが `built` になり、HTML / CSS 3ファイル / JS 9ファイル / `data/questions.json` すべて HTTP `200` で配信されること
 
 ---
 
@@ -203,3 +211,4 @@
 
 - `[2026-12-26]` 初版仕様確定（単一HTML完結・9カテゴリ207問・八澤Ch1〜9＋単語330短文脈・SRS速度半減ロジック・CUD青黄軸UI） / Inbox仕様書『古文基礎ドリルアプリ仕様書（2026-12-26）.md』およびユーザー承認事項に基づく新規作成
 - `[2026-12-26]` GitHub Pages 公開対応（`.nojekyll`・`README.md`・`.gitignore` 追加、`4rk0319/kobun-drill` 公開） / ユーザーによる GitHub Pages 化および Public 公開承認に基づく更新
+- `[2026-12-26]` ファイル分割・整備性向上リファクタリング（`css/` 3層分離・`js/` 9モジュール厳格DAG・`data/questions.json` 外部fetch＋キャッシュ・`validate.mjs` 循環依存＆全モジュール検証追加・`engine.test.mjs` 直接import化＋`computeStats`テスト追加・360pxテーブル余白調整） / ユーザー指示による保守性・スクラップ＆ビルド適性向上

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -8,6 +9,8 @@ const __dirname = path.dirname(__filename);
 export const ROOT_DIR = path.resolve(__dirname, '..');
 export const QUESTIONS_JSON_PATH = path.join(ROOT_DIR, 'data', 'questions.json');
 export const INDEX_HTML_PATH = path.join(ROOT_DIR, 'index.html');
+export const CSS_DIR = path.join(ROOT_DIR, 'css');
+export const JS_DIR = path.join(ROOT_DIR, 'js');
 
 export const ALLOWED_CATEGORIES = [
   '助動詞の意味',
@@ -30,9 +33,11 @@ export const KATSUYO_FORM_CHOICES = [
   '命令形',
 ];
 
+const REQUIRED_CSS_FILES = ['tokens.css', 'base.css', 'views.css'];
 const EMOJI_RE = /\p{Extended_Pictographic}/u;
 const NATIVE_DIALOG_RE = /\b(?:alert|confirm|prompt)\s*\(/;
 const EXTERNAL_URL_RE = /https?:\/\//i;
+const IMPORT_RE = /^\s*(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?['"](\.[^'"]+)['"]/gm;
 
 function countOccurrences(text, needle) {
   if (!needle) return 0;
@@ -47,10 +52,34 @@ function countOccurrences(text, needle) {
   return count;
 }
 
+function collectFilesRecursive(dir, ext) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectFilesRecursive(full, ext));
+    } else if (entry.name.endsWith(ext)) {
+      results.push(full);
+    }
+  }
+  return results.sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+function toRel(filePath) {
+  return path.relative(ROOT_DIR, filePath).replace(/\\/g, '/');
+}
+
+function hasExternalUrl(content) {
+  const stripped = content.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
+  const match = stripped.match(EXTERNAL_URL_RE);
+  return match ? match[0] : null;
+}
+
 export function validateQuestions(questions) {
   const errors = [];
   if (!Array.isArray(questions)) {
-    return ['questions.json が配列ではありません。'];
+    return { errors: ['questions.json が配列ではありません。'], categoryCounts: new Map(), total: 0 };
   }
 
   if (questions.length < 200) {
@@ -176,75 +205,174 @@ export function validateQuestions(questions) {
   return { errors, categoryCounts, total: questions.length };
 }
 
-export function validateHtml(htmlPath, expectedQuestions) {
+export function validateAssets() {
   const errors = [];
-  if (!fs.existsSync(htmlPath)) {
-    return [`HTML ファイルが見つかりません: ${htmlPath}`];
-  }
 
-  const html = fs.readFileSync(htmlPath, 'utf8');
-
-  if (EMOJI_RE.test(html)) {
-    errors.push('index.html に絵文字が含まれています');
-  }
-
-  const htmlWithoutSvgNs = html.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '');
-  if (EXTERNAL_URL_RE.test(htmlWithoutSvgNs)) {
-    const match = htmlWithoutSvgNs.match(EXTERNAL_URL_RE);
-    errors.push(`index.html に外部 URL 参照が含まれています: ${match ? match[0] : 'http/https'}`);
-  }
-
-  const dataMatch = html.match(
-    /<script\s+id=["']questions-data["']\s+type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/
-  );
-  if (!dataMatch) {
-    errors.push('index.html に <script id="questions-data" type="application/json"> が見つかりません');
+  // 1. index.html
+  if (!fs.existsSync(INDEX_HTML_PATH)) {
+    errors.push(`HTML ファイルが見つかりません: ${INDEX_HTML_PATH}`);
   } else {
+    const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+    if (EMOJI_RE.test(html)) {
+      errors.push('index.html に絵文字が含まれています');
+    }
+    const extUrl = hasExternalUrl(html);
+    if (extUrl) {
+      errors.push(`index.html に外部 URL 参照が含まれています: ${extUrl}`);
+    }
+    if (/<script[^>]+id=["']questions-data["']/i.test(html)) {
+      errors.push('index.html に廃止済みの埋め込み <script id="questions-data"> が残っています');
+    }
+
+    for (const cssFile of REQUIRED_CSS_FILES) {
+      const pattern = new RegExp(`href=["']\\./css/${cssFile.replace('.', '\\.')}["']`);
+      if (!pattern.test(html)) {
+        errors.push(`index.html に ./css/${cssFile} の参照がありません`);
+      }
+    }
+    if (!/<script\s+type=["']module["']\s+src=["']\.\/js\/app\.js["']\s*><\/script>/i.test(html)) {
+      errors.push('index.html に <script type="module" src="./js/app.js"></script> がありません');
+    }
+
+    const scriptRe = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
+    let inlineIndex = 0;
+    let m;
+    while ((m = scriptRe.exec(html)) !== null) {
+      const attrs = m[1] || '';
+      const code = m[2] || '';
+      if (/\bsrc=/i.test(attrs)) continue;
+      inlineIndex += 1;
+      try {
+        new vm.Script(code, { filename: `index.html#inline-${inlineIndex}` });
+      } catch (err) {
+        errors.push(`index.html inline script #${inlineIndex} 構文エラー: ${err.message}`);
+      }
+      if (NATIVE_DIALOG_RE.test(code)) {
+        errors.push(`index.html inline script #${inlineIndex} にネイティブダイアログが含まれています`);
+      }
+    }
+  }
+
+  // 2. CSS files
+  const cssFiles = collectFilesRecursive(CSS_DIR, '.css');
+  for (const required of REQUIRED_CSS_FILES) {
+    const expectedPath = path.join(CSS_DIR, required);
+    if (!fs.existsSync(expectedPath)) {
+      errors.push(`必須 CSS ファイルが見つかりません: css/${required}`);
+    }
+  }
+  for (const cssPath of cssFiles) {
+    const rel = toRel(cssPath);
+    const content = fs.readFileSync(cssPath, 'utf8');
+    if (content.trim() === '') {
+      errors.push(`${rel} が空です`);
+    }
+    if (EMOJI_RE.test(content)) {
+      errors.push(`${rel} に絵文字が含まれています`);
+    }
+    const extUrl = hasExternalUrl(content);
+    if (extUrl) {
+      errors.push(`${rel} に外部 URL 参照が含まれています: ${extUrl}`);
+    }
+  }
+
+  // 3. JS ES Modules (syntax, relative imports, DAG cycle detection, lint guards)
+  const jsFiles = collectFilesRecursive(JS_DIR, '.js');
+  if (jsFiles.length === 0) {
+    errors.push('js/ に JavaScript ファイルがありません');
+  }
+
+  const graph = new Map();
+  for (const jsPath of jsFiles) {
+    const rel = toRel(jsPath);
+    const content = fs.readFileSync(jsPath, 'utf8');
+
     try {
-      const embedded = JSON.parse(dataMatch[1]);
-      if (!Array.isArray(embedded)) {
-        errors.push('index.html 埋め込み問題データが配列ではありません');
-      } else if (expectedQuestions && embedded.length !== expectedQuestions.length) {
-        errors.push(
-          `index.html 埋め込み問題数 (${embedded.length}) が questions.json (${expectedQuestions.length}) と一致しません`
-        );
-      } else if (expectedQuestions) {
-        const embeddedStr = JSON.stringify(embedded);
-        const expectedStr = JSON.stringify(expectedQuestions);
-        if (embeddedStr !== expectedStr) {
-          errors.push('index.html 埋め込み問題データの内容が questions.json と一致しません');
+      execFileSync(process.execPath, ['--check', jsPath], { stdio: 'pipe' });
+    } catch (err) {
+      const detail = err.stderr ? String(err.stderr).trim() : err.message;
+      errors.push(`${rel} 構文エラー: ${detail}`);
+    }
+
+    if (EMOJI_RE.test(content)) {
+      errors.push(`${rel} に絵文字が含まれています`);
+    }
+    if (NATIVE_DIALOG_RE.test(content)) {
+      errors.push(`${rel} にネイティブダイアログ (alert/confirm/prompt) が含まれています`);
+    }
+    const extUrl = hasExternalUrl(content);
+    if (extUrl) {
+      errors.push(`${rel} に外部 URL 参照が含まれています: ${extUrl}`);
+    }
+
+    const deps = [];
+    IMPORT_RE.lastIndex = 0;
+    let match;
+    while ((match = IMPORT_RE.exec(content)) !== null) {
+      const specifier = match[1];
+      const resolved = path.resolve(path.dirname(jsPath), specifier);
+      if (!fs.existsSync(resolved)) {
+        errors.push(`${rel} の import 先が存在しません: ${specifier}`);
+      } else {
+        deps.push(toRel(resolved));
+      }
+    }
+    graph.set(rel, deps);
+  }
+
+  // Check forbidden views/* cross-imports
+  for (const [node, deps] of graph.entries()) {
+    if (node.startsWith('js/views/')) {
+      for (const dep of deps) {
+        if (dep.startsWith('js/views/')) {
+          errors.push(`views 間の相互 import が検出されました: ${node} -> ${dep}`);
         }
       }
-    } catch (err) {
-      errors.push(`index.html 埋め込み JSON のパースに失敗しました: ${err.message}`);
     }
   }
 
-  const scriptRe = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
-  let scriptIndex = 0;
-  let m;
-  while ((m = scriptRe.exec(html)) !== null) {
-    const attrs = m[1] || '';
-    const code = m[2] || '';
-    if (/type=["']application\/json["']/i.test(attrs)) {
-      continue;
+  // DFS cycle detection
+  const visiting = new Set();
+  const visited = new Set();
+  const reportedCycles = new Set();
+
+  function dfs(node, stack) {
+    if (visiting.has(node)) {
+      const startIdx = stack.indexOf(node);
+      const cycle = [...stack.slice(startIdx), node].join(' -> ');
+      if (!reportedCycles.has(cycle)) {
+        reportedCycles.add(cycle);
+        errors.push(`循環依存を検出しました: ${cycle}`);
+      }
+      return;
     }
-    scriptIndex += 1;
-    try {
-      new vm.Script(code, { filename: `index.html#script-${scriptIndex}` });
-    } catch (err) {
-      errors.push(`script #${scriptIndex} 構文エラー: ${err.message}`);
+    if (visited.has(node)) return;
+    visiting.add(node);
+    const deps = graph.get(node) || [];
+    for (const dep of deps) {
+      dfs(dep, [...stack, node]);
     }
-    if (NATIVE_DIALOG_RE.test(code)) {
-      errors.push(`script #${scriptIndex} にネイティブダイアログ (alert/confirm/prompt) が含まれています`);
-    }
+    visiting.delete(node);
+    visited.add(node);
   }
 
-  if (scriptIndex === 0) {
-    errors.push('index.html に実行スクリプトがありません');
+  for (const node of graph.keys()) {
+    dfs(node, []);
   }
 
-  return errors;
+  return { errors, cssCount: cssFiles.length, jsCount: jsFiles.length };
+}
+
+export function validateAll(questions) {
+  const dataResult = validateQuestions(questions);
+  const assetResult = validateAssets();
+  return {
+    total: dataResult.total,
+    categoryCounts: dataResult.categoryCounts,
+    cssCount: assetResult.cssCount,
+    jsCount: assetResult.jsCount,
+    errors: [...dataResult.errors, ...assetResult.errors],
+  };
 }
 
 function runCli() {
@@ -262,35 +390,38 @@ function runCli() {
     process.exit(1);
   }
 
-  const result = validateQuestions(questions);
-  if (Array.isArray(result)) {
-    for (const e of result) console.error(`ERROR: ${e}`);
-    process.exit(1);
+  if (onlyData) {
+    const res = validateQuestions(questions);
+    console.log(`問題データ検証: 合計 ${res.total} 問 / ${ALLOWED_CATEGORIES.length} カテゴリ`);
+    for (const [cat, count] of res.categoryCounts.entries()) {
+      console.log(`  - ${cat}: ${count} 問`);
+    }
+    if (res.errors.length > 0) {
+      console.error(`\n検証エラー: ${res.errors.length} 件`);
+      for (const err of res.errors) console.error(`  x ${err}`);
+      process.exit(1);
+    }
+    console.log('アセット検証: スキップ');
+    return;
   }
 
-  const { errors: dataErrors, categoryCounts, total } = result;
-  const htmlErrors =
-    !onlyData && fs.existsSync(INDEX_HTML_PATH) ? validateHtml(INDEX_HTML_PATH, questions) : [];
-
-  console.log(`問題データ検証: 合計 ${total} 問 / ${ALLOWED_CATEGORIES.length} カテゴリ`);
-  for (const [cat, count] of categoryCounts.entries()) {
+  const res = validateAll(questions);
+  console.log(`問題データ検証: 合計 ${res.total} 問 / ${ALLOWED_CATEGORIES.length} カテゴリ`);
+  for (const [cat, count] of res.categoryCounts.entries()) {
     console.log(`  - ${cat}: ${count} 問`);
   }
 
-  const allErrors = [...dataErrors, ...htmlErrors];
-  if (allErrors.length > 0) {
-    console.error(`\n検証エラー: ${allErrors.length} 件`);
-    for (const err of allErrors) {
+  if (res.errors.length > 0) {
+    console.error(`\n検証エラー: ${res.errors.length} 件`);
+    for (const err of res.errors) {
       console.error(`  x ${err}`);
     }
     process.exit(1);
   }
 
-  if (!onlyData && fs.existsSync(INDEX_HTML_PATH)) {
-    console.log('HTML完成品検証: OK（埋め込みJSON一致・全script構文0エラー・絵文字0・ダイアログ0・外部URL0）');
-  } else {
-    console.log('HTML完成品検証: スキップ');
-  }
+  console.log(
+    `アセット検証: OK（HTML / CSS ${res.cssCount}ファイル / JS ${res.jsCount}ファイル・構文0エラー・循環依存0・絵文字0・ダイアログ0・外部URL0）`
+  );
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

@@ -3,21 +3,11 @@ import path from 'node:path';
 import {
   ROOT_DIR,
   QUESTIONS_JSON_PATH,
-  INDEX_HTML_PATH,
   validateQuestions,
-  validateHtml,
+  validateAll,
 } from './validate.mjs';
 
 const CATEGORIES_DIR = path.join(ROOT_DIR, 'data', 'categories');
-
-function escapeJsonForScript(jsonString) {
-  return jsonString
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026')
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
-}
 
 function main() {
   if (!fs.existsSync(CATEGORIES_DIR)) {
@@ -55,20 +45,15 @@ function main() {
     }
   }
 
-  const validation = validateQuestions(merged);
-  if (Array.isArray(validation)) {
-    for (const e of validation) console.error(`ERROR: ${e}`);
-    process.exit(1);
-  }
-
-  console.log(`結合完了: ${files.length} ファイル / 合計 ${validation.total} 問`);
-  for (const [cat, count] of validation.categoryCounts.entries()) {
+  const dataCheck = validateQuestions(merged);
+  console.log(`結合完了: ${files.length} ファイル / 合計 ${dataCheck.total} 問`);
+  for (const [cat, count] of dataCheck.categoryCounts.entries()) {
     console.log(`  - ${cat}: ${count} 問`);
   }
 
-  if (validation.errors.length > 0) {
-    console.error(`\n問題データ検証エラー: ${validation.errors.length} 件`);
-    for (const err of validation.errors) {
+  if (dataCheck.errors.length > 0) {
+    console.error(`\n問題データ検証エラー: ${dataCheck.errors.length} 件`);
+    for (const err of dataCheck.errors) {
       console.error(`  x ${err}`);
     }
     process.exit(1);
@@ -78,34 +63,18 @@ function main() {
   fs.writeFileSync(QUESTIONS_JSON_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
   console.log(`書き出し完了: ${QUESTIONS_JSON_PATH}`);
 
-  if (!fs.existsSync(INDEX_HTML_PATH)) {
-    console.log('index.html がまだ存在しないため埋め込みをスキップしました。');
-    return;
-  }
-
-  const html = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
-  const markerRe =
-    /(<script\s+id=["']questions-data["']\s+type=["']application\/json["'][^>]*>)[\s\S]*?(<\/script>)/;
-  if (!markerRe.test(html)) {
-    console.error('ERROR: index.html に <script id="questions-data" type="application/json"> がありません。');
-    process.exit(1);
-  }
-
-  const safeJson = escapeJsonForScript(JSON.stringify(merged));
-  const updatedHtml = html.replace(markerRe, `$1${safeJson}$2`);
-  fs.writeFileSync(INDEX_HTML_PATH, updatedHtml, 'utf8');
-  console.log(`埋め込み完了: ${INDEX_HTML_PATH} (${Buffer.byteLength(updatedHtml, 'utf8')} bytes)`);
-
-  const htmlErrors = validateHtml(INDEX_HTML_PATH, merged);
-  if (htmlErrors.length > 0) {
-    console.error(`\nHTML完成品検証エラー: ${htmlErrors.length} 件`);
-    for (const err of htmlErrors) {
+  const fullCheck = validateAll(merged);
+  if (fullCheck.errors.length > 0) {
+    console.error(`\n検証エラー: ${fullCheck.errors.length} 件`);
+    for (const err of fullCheck.errors) {
       console.error(`  x ${err}`);
     }
     process.exit(1);
   }
 
-  console.log('HTML完成品検証: OK（埋め込みJSON一致・全script構文0エラー・絵文字0・ダイアログ0・外部URL0）');
+  console.log(
+    `アセット検証: OK（HTML / CSS ${fullCheck.cssCount}ファイル / JS ${fullCheck.jsCount}ファイル・構文0エラー・循環依存0・絵文字0・ダイアログ0・外部URL0）`
+  );
 }
 
 main();

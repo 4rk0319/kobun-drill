@@ -1,0 +1,42 @@
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --surface-alt: #F2F0EA;
+  --border: #DFDDD6;
+  --border-strong: #C5C2B8;
+  --text: #18181B;
+  --text-muted: #52525B;
+  --accent: #1E3A5F;
+  --accent-soft: #E8EEF5;
+  --accent-text: #FFFFFF;
+  --ok: #1E3A5F;
+  --ok-bg: #E8EEF5;
+  --ng: #B45309;
+  --ng-bg: #FEF3C7;
+  --slow-text: #78350F;
+  --mark-bg: #F1ECE1;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+  --font-serif: "Yu Mincho", "Hiragino Mincho ProN", "BIZ UDPMincho", Georgia, serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+}
+
+html[data-theme="dark"] {
+  --bg: #111317;
+  --surface: #181B21;
+  --surface-alt: #1F232B;
+  --border: #2A2F38;
+  --border-strong: #3E4552;
+  --text: #E6E8EC;
+  --text-muted: #9AA3B2;
+  --accent: #60A5FA;
+  --accent-soft: #1B2A40;
+  --accent-text: #0B1220;
+  --ok: #60A5FA;
+  --ok-bg: #1B2A40;
+  --ng: #F59E0B;
+  --ng-bg: #2E2412;
+  --slow-text: #FCD34D;
+  --mark-bg: #272D38;
+}
